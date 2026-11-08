@@ -9,6 +9,8 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * Repository pour l'entité WeatherData
  * Fournit des méthodes pour récupérer des données météorologiques depuis la base de données
+ *
+ * @extends ServiceEntityRepository<WeatherData>
  */
 class WeatherDataRepository extends ServiceEntityRepository
 {

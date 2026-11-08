@@ -29,6 +29,8 @@ class InputValidationService
 
     /**
      * Valide les coordonnées GPS
+     *
+     * @return array{lat: float, lon: float}|null
      */
     public function validateCoordinates(?string $lat, ?string $lon): ?array
     {

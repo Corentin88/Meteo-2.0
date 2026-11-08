@@ -17,6 +17,9 @@ class WeatherFormattingService
 
     /**
      * Normalise les données météo pour avoir toujours le même format
+     *
+     * @param array<mixed> $dailyData
+     * @return array<mixed>
      */
     public function normalizeWeatherData(array $dailyData): array
     {
@@ -34,6 +37,9 @@ class WeatherFormattingService
 
     /**
      * Formate les dates pour tous les jours
+     *
+     * @param array<array<string, mixed>> $dailyData
+     * @return array<array<string, mixed>>
      */
     public function formatDates(array $dailyData): array
     {
@@ -51,6 +57,10 @@ class WeatherFormattingService
 
     /**
      * Prépare les données pour le template
+     *
+     * @param array<string, mixed> $todayWeather
+     * @param array<array<string, mixed>> $dailyData
+     * @return array<string, mixed>
      */
     public function prepareTemplateData(array $todayWeather, array $dailyData): array
     {
