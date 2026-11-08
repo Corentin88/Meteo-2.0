@@ -8,7 +8,6 @@ class WeatherRetrievalService implements \App\Weather\WeatherProviderInterface
 {
     public function __construct(
         private WeatherApiService $weatherApiService,
-        private WeatherDataService $weatherDataService,
         private GeocodingService $geocodingService,
         private LoggerInterface $logger
     ) {}
@@ -21,12 +20,6 @@ class WeatherRetrievalService implements \App\Weather\WeatherProviderInterface
         try {
             $dailyData = $this->weatherApiService->getWeatherCoord($lat, $lon);
             $city = $this->geocodingService->getCityFromCoords($lat, $lon) ?? 'Position actuelle';
-            
-            $dailyDataToSave = $dailyData['daily']['data'] ?? $dailyData;
-            
-            if (!empty($dailyDataToSave)) {
-                $this->weatherDataService->saveWeatherData($city, $dailyDataToSave);
-            }
             
             return ['data' => $dailyData, 'city' => $city];
             
@@ -41,19 +34,12 @@ class WeatherRetrievalService implements \App\Weather\WeatherProviderInterface
      */
     public function getWeatherByCity(string $city): array
     {
-        // Essai depuis la base de données (cache 60 min)
-        $dailyData = $this->weatherDataService->getWeatherDataFromDb($city, 60);
-        
-        if (!$dailyData) {
-            // Si pas en cache, appel à l'API
-            $apiResponse = $this->weatherApiService->getWeatherData($city);
-            $dailyData = $apiResponse['daily']['data'] ?? $apiResponse['daily'] ?? [];
-            
-            if (empty($dailyData)) {
-                throw new \RuntimeException("Aucune donnée météo disponible pour {$city}");
-            }
-            
-            $this->weatherDataService->saveWeatherData($city, $dailyData);
+        // WeatherApiService utilise le cache Symfony, sans second cache SQL.
+        $apiResponse = $this->weatherApiService->getWeatherData($city);
+        $dailyData = $apiResponse['daily']['data'] ?? $apiResponse['daily'] ?? [];
+
+        if (empty($dailyData)) {
+            throw new \RuntimeException("Aucune donnée météo disponible pour {$city}");
         }
         
         return ['data' => $dailyData, 'city' => $city];

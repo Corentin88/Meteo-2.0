@@ -120,8 +120,7 @@ UI :
   - `src/Service/GeocodingService.php` : Nominatim reverse (header `User-Agent`).
   - `src/Service/WeatherApiService.php` : appels RapidAPI + cache 12h.
   - `src/Service/WeatherRetrievalService.php`, `src/Service/WeatherFormattingService.php` : orchestration/formatage (référencés par le contrôleur).
-- Données (si persistance)
-  - `src/Entity/WeatherData.php`, `src/Repository/WeatherDataRepository.php`.
+- Les classes de l'ancien cache SQL sont conservées hors autoload dans `legacy/weather-cache/`.
 - Templates
   - `templates/meteo/index.html.twig`, `templates/base.html.twig`.
 - Frontend
@@ -132,14 +131,25 @@ UI :
 ---
 
 ## Base de données
-Si vous utilisez MySQL/MariaDB :
-```bash
-php bin/console doctrine:database:create
-php bin/console doctrine:migrations:migrate
-```
-> Les migrations existantes : `migrations/*.php`.
+La base MariaDB dédiée `meteo_v2` existe déjà. La migration initiale
+`migrations/Version20261108000000.php` est préparée pour un schéma applicatif vide,
+mais son application nécessite un accord explicite. Elle crée uniquement :
 
-Pour les tests ou le dev rapide, SQLite est possible (voir exemple `DATABASE_URL`).
+- `weather_quota_period` : limites et compteurs durables par fournisseur, budget et période ;
+- `weather_refresh` : historique des actualisations et clés d'idempotence hachées par demandeur ;
+- `weather_api_attempt` : réservations et résultats techniques des tentatives, utilisés aussi pour les statistiques.
+
+Les prévisions ne sont pas stockées en SQL : `WeatherRetrievalService` utilise
+le cache Symfony de `WeatherApiService`. Les migrations historiques `ALTER TABLE
+weather_data` sont archivées dans `legacy/migrations/`, hors découverte Doctrine.
+Aucune donnée SQL existante n'est supprimée. Les tables techniques sont gérées
+par migrations DBAL et exclues de la comparaison de schéma ORM ; ne pas générer
+leur évolution avec un diff ORM. Les dates techniques sont en UTC. Le rollback
+automatique de ce socle est refusé pour préserver le registre des quotas.
+
+Cette étape prépare le schéma uniquement : les réservations atomiques de budget,
+le dédoublonnage applicatif et la rétention restent à implémenter avant utilisation
+de ces tables. Le schéma ne constitue pas à lui seul une protection des quotas.
 
 ---
 
