@@ -46,7 +46,6 @@ class WeatherApiService
     {
         // Nettoyage et validation de l'entrée utilisateur
         $city = trim($city); // Suppression des espaces superflus
-        $city = htmlspecialchars($city, ENT_QUOTES, 'UTF-8'); // Protection contre les injections XSS
         $city = mb_substr($city, 0, 50); // Limite la longueur du nom de ville
 
         // Création d'une clé de cache unique basée sur le nom de la ville
@@ -100,25 +99,19 @@ class WeatherApiService
         $lon = round($lon, 4);
         $cacheKey = 'weather_coords_' . $lat . '_' . $lon;
 
-        try {
-            return $this->cache->get($cacheKey, function (ItemInterface $item) use ($lat, $lon) {
-                $item->expiresAfter(43200); // 12h
+        return $this->cache->get($cacheKey, function (ItemInterface $item) use ($lat, $lon) {
+            $item->expiresAfter(43200); // 12h
 
-                $url = "https://ai-weather-by-meteosource.p.rapidapi.com/daily?lat={$lat}&lon={$lon}&language=fr&units=metric";
+            $url = "https://ai-weather-by-meteosource.p.rapidapi.com/daily?lat={$lat}&lon={$lon}&language=fr&units=metric";
 
-                $response = $this->client->request('GET', $url, [
-                    'headers' => [
-                        'x-rapidapi-host' => 'ai-weather-by-meteosource.p.rapidapi.com',
-                        'x-rapidapi-key' => $this->apiKey,
-                    ]
-                ]);
+            $response = $this->client->request('GET', $url, [
+                'headers' => [
+                    'x-rapidapi-host' => 'ai-weather-by-meteosource.p.rapidapi.com',
+                    'x-rapidapi-key' => $this->apiKey,
+                ]
+            ]);
 
-                return $response->toArray();
-            });
-        } catch (\Exception $e) {
-            // On log l'erreur (optionnel) et on retourne un tableau vide pour éviter le 500
-            // Si tu as un LoggerInterface, tu peux faire : $this->logger->error($e->getMessage());
-            return [];
-        }
+            return $response->toArray();
+        });
     }
 }

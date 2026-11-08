@@ -38,7 +38,11 @@ class WeatherFormattingService
     public function formatDates(array $dailyData): array
     {
         foreach ($dailyData as &$day) {
-            $date = new \DateTime($day['day'] ?? 'now');
+            if (!isset($day['day']) || !is_string($day['day']) || trim($day['day']) === '') {
+                throw new \InvalidArgumentException('La date de prévision est requise');
+            }
+
+            $date = new \DateTime($day['day']);
             $day['formattedDay'] = ucfirst($this->formatter->format($date));
         }
         
