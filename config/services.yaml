@@ -4,6 +4,7 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    weather_budget_key: 'rapidapi-main'
 
 services:
     # default configuration for services in *this* file
@@ -23,6 +24,27 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
     App\Weather\WeatherProviderInterface: '@App\Service\WeatherRetrievalService'
+
+    App\Weather\Tracking\WeatherTrackingStore:
+        arguments:
+            $budgetKey: '%env(default:weather_budget_key:METEO_RAPIDAPI_BUDGET_KEY)%'
+
+    weather.tracking.flock_store:
+        class: Symfony\Component\Lock\Store\FlockStore
+        arguments: ['%kernel.project_dir%/var/lock/weather-tracking']
+
+    weather.tracking.lock_factory:
+        class: Symfony\Component\Lock\LockFactory
+        arguments: ['@weather.tracking.flock_store']
+
+    App\Weather\Tracking\WeatherApiTracker:
+        arguments:
+            $lockFactory: '@weather.tracking.lock_factory'
+            $cache: '@cache.app'
+
+    App\Service\WeatherApiService:
+        arguments:
+            $tracker: '@App\Weather\Tracking\WeatherApiTracker'
 
 when@local:
     services:

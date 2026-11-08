@@ -147,9 +147,35 @@ par migrations DBAL et exclues de la comparaison de schéma ORM ; ne pas génér
 leur évolution avec un diff ORM. Les dates techniques sont en UTC. Le rollback
 automatique de ce socle est refusé pour préserver le registre des quotas.
 
-Cette étape prépare le schéma uniquement : les réservations atomiques de budget,
-le dédoublonnage applicatif et la rétention restent à implémenter avant utilisation
-de ces tables. Le schéma ne constitue pas à lui seul une protection des quotas.
+Le suivi est intégré à `WeatherApiService` : chaque tentative physique réserve
+une unité par transaction courte et verrou de ligne avant HTTP. Succès, erreurs
+HTTP/JSON et timeouts sont enregistrés sans recréditer la réservation. Les appels
+ne sont pas automatiquement repris et les redirections sont désactivées.
+Un HTTP 429 conserve son erreur d'origine et son `Retry-After` impose une pause
+dans le cache Symfony (60 secondes par défaut si l'en-tête est absent ou invalide).
+
+Avant tout appel réel, un administrateur doit configurer exactement une période
+active dans `weather_quota_period` avec `provider = meteosource`, un `budget_key`
+opaque et les limites réelles du contrat. Le budget sélectionné est
+`METEO_RAPIDAPI_BUDGET_KEY`, ou `rapidapi-main` par défaut. Aucune période ni limite
+n'est créée automatiquement. Les bornes UTC sont inclusives au début et exclusives
+à la fin. Période absente, chevauchante, épuisée ou registre indisponible : aucun
+nouvel appel fournisseur. Le cache de prévisions déjà rempli reste consultable.
+
+Les méthodes météo acceptent une clé d'idempotence optionnelle et un identifiant
+de demandeur (par défaut `interactive`). La clé est hachée ; réutiliser la même
+clé avec un autre lieu est refusé. Un résultat réussi est rejoué depuis un cache
+Symfony pendant 12 heures ; résultat évincé, opération en cours ou déjà échouée :
+aucun nouvel appel avec cette clé, une erreur explicite est levée. Les opérations
+échouées ou interrompues ne sont pas automatiquement relancées. Les verrous flock
+par lieu et par clé utilisent le volume runtime partagé par les processus de
+l'unique instance applicative ; plusieurs hôtes demanderaient un stockage de
+verrous distribué. Les transactions SQL ne restent jamais ouvertes pendant HTTP.
+
+Les dates `retain_until` sont fixées à sept jours. La purge et les agrégats de
+statistiques restent à planifier ; aucune suppression SQL n'est automatisée ici.
+Le mode `local` conserve `SimulatedWeatherProvider` et n'enregistre aucune
+consommation RapidAPI. Aucun secret ni corps de prévision n'est écrit dans SQL.
 
 ---
 
