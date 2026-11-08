@@ -39,7 +39,7 @@ class WeatherApiService
      * Met en cache les résultats pour éviter des appels API inutiles
      * 
      * @param string $city Le nom de la ville pour laquelle récupérer les données
-     * @return array Les données météorologiques au format tableau
+     * @return array<mixed> Les données météorologiques au format tableau
      * @throws \Exception Si aucun emplacement n'est trouvé pour la ville spécifiée
      */
     public function getWeatherData(string $city): array
@@ -89,6 +89,7 @@ class WeatherApiService
             return $response->toArray();
         });
     }
+    /** @return array<mixed> */
     public function getWeatherCoord(?float $lat, ?float $lon): array
     {
         if ($lat === null || $lon === null) {

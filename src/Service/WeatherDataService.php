@@ -29,7 +29,7 @@ class WeatherDataService
      * Supprime d'abord les anciennes données pour cette ville
      * 
      * @param string $city Le nom de la ville
-     * @param array $dailyData Tableau de données météorologiques quotidiennes
+     * @param array<array<string, mixed>> $dailyData Tableau de données météorologiques quotidiennes
      */
     public function saveWeatherData(string $city, array $dailyData): void
     {
@@ -79,7 +79,7 @@ class WeatherDataService
      * 
      * @param string $city Le nom de la ville
      * @param int $maxAgeMinutes Âge maximum des données en minutes (60 par défaut)
-     * @return array|null Les données météorologiques ou null si trop anciennes ou non trouvées
+     * @return list<array<string, mixed>>|null Les données météorologiques ou null si trop anciennes ou non trouvées
      */
     public function getWeatherDataFromDb(string $city, int $maxAgeMinutes = 60): ?array
     {
