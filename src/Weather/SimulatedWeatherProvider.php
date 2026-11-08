@@ -4,7 +4,7 @@ namespace App\Weather;
 
 final class SimulatedWeatherProvider implements WeatherProviderInterface
 {
-    public function getWeatherByCity(string $city): array
+    public function getWeatherByCity(string $city, ?string $idempotencyKey = null, string $requester = 'interactive'): array
     {
         $today = new \DateTimeImmutable('today', new \DateTimeZone('Europe/Paris'));
         $days = [];
@@ -28,7 +28,7 @@ final class SimulatedWeatherProvider implements WeatherProviderInterface
         return ['data' => $days, 'city' => $city];
     }
 
-    public function getWeatherByCoordinates(float $lat, float $lon): array
+    public function getWeatherByCoordinates(float $lat, float $lon, ?string $idempotencyKey = null, string $requester = 'interactive'): array
     {
         return $this->getWeatherByCity('Position simulée');
     }
