@@ -15,7 +15,8 @@ class InputValidationService
 
         $city = trim($city);
         
-        if (strlen($city) < 2 || strlen($city) > 50) {
+        $length = mb_strlen($city, 'UTF-8');
+        if ($length < 2 || $length > 50) {
             throw new \InvalidArgumentException('Le nom de ville doit contenir entre 2 et 50 caractères');
         }
 
@@ -23,7 +24,7 @@ class InputValidationService
             throw new \InvalidArgumentException('Le nom de ville contient des caractères invalides');
         }
 
-        return htmlspecialchars($city, ENT_QUOTES, 'UTF-8');
+        return $city;
     }
 
     /**
@@ -31,8 +32,12 @@ class InputValidationService
      */
     public function validateCoordinates(?string $lat, ?string $lon): ?array
     {
-        if ($lat === null || $lon === null) {
+        if ($lat === null && $lon === null) {
             return null;
+        }
+
+        if ($lat === null || $lon === null) {
+            throw new \InvalidArgumentException('Les deux coordonnées sont requises');
         }
 
         if (!is_numeric($lat) || !is_numeric($lon)) {
