@@ -1,0 +1,42 @@
+###> symfony/framework-bundle ###
+/.env
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+/.env.dev
+###< symfony/framework-bundle ###
+
+###> phpstan/phpstan ###
+phpstan.neon
+###< phpstan/phpstan ###
+
+# Documentation locale
+/docs/
+
+# Météo V2 Docker: private local values and legacy local data
+/.env.docker.*
+!/.env.docker.example
+# .env.test contains only fictitious test values and can be versioned.
+/dd_meteo*.txt*
+/compose.override.yaml
+/compose.override.yml
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+# Fichiers locaux et temporaires
+/node_modules/
+/coverage/
+/.idea/
+/.vscode/
+
+# Configuration locale Codex
+/.codex/
+/.agents/
+/AGENTS.md

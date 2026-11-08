@@ -1,0 +1,70 @@
+name: meteo-v2
+
+services:
+  meteo-v2:
+    image: meteo-v2-php:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - target: 80
+        published: "${METEO_HTTP_PORT:-8085}"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: "1"
+      APP_SECRET: "${APP_SECRET:?Use the example env file for static validation, then a private local value before running}"
+      DATABASE_URL: "${DATABASE_URL:?Provide an example URL for validation; meteo_v2 is not created here}"
+      RAPIDAPI_KEY: "${RAPIDAPI_KEY:-}"
+      USERAGENT: "${USERAGENT:-MeteoV2-LOCAL-EXAMPLE-REPLACE-BEFORE-USE}"
+      LOCK_DSN: flock
+      CORS_ALLOW_ORIGIN: "${CORS_ALLOW_ORIGIN:-^https?://localhost:8085$}"
+      # Reserved for the later cache refactor; current business code does not use it.
+      WEATHER_CACHE_DIR: /var/cache/meteo-weather
+    volumes:
+      - type: bind
+        source: .
+        target: /var/www/html
+        # Development: Composer/Flex and the editor share the same writable code.
+        read_only: false
+        bind:
+          create_host_path: false
+      - type: volume
+        source: symfony_runtime
+        target: /var/www/html/var
+      - type: volume
+        source: composer_vendor
+        target: /var/www/html/vendor
+      - type: volume
+        source: weather_cache
+        target: /var/cache/meteo-weather
+    networks:
+      database:
+        aliases:
+          - meteo-v2-http
+      automation:
+        aliases:
+          - meteo-v2-http
+    restart: "no"
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+# References only. Compose must not create or manage these existing networks.
+networks:
+  database:
+    external: true
+    name: sgbd_default
+  automation:
+    external: true
+    name: n8n-docker_default
+
+# Declarations only: these V2 volumes are created only by a future authorized start.
+# Never put the quota ledger in an erasable weather cache.
+volumes:
+  symfony_runtime:
+  composer_vendor:
+  weather_cache:

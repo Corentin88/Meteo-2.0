@@ -1,0 +1,4 @@
+framework:
+    property_info:
+        # Preserve the previous Symfony 7.x behavior during the migration.
+        with_constructor_extractor: false

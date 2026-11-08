@@ -1,0 +1,43 @@
+name: meteo-v2
+
+services:
+  meteo-v2:
+    image: meteo-v2-php:local
+    pull_policy: never
+    ports:
+      - '127.0.0.1:8085:80'
+    environment:
+      APP_ENV: local
+      APP_DEBUG: '1'
+      APP_SECRET: meteo-v2-local-simulation-only
+      DATABASE_URL: 'mysql://fake:fake@database.invalid:3306/meteo_simulated?serverVersion=8.0.0'
+      RAPIDAPI_KEY: ''
+      USERAGENT: MeteoV2-LocalSimulation
+      LOCK_DSN: flock
+      CORS_ALLOW_ORIGIN: '^http://localhost:8085$'
+    volumes:
+      - type: bind
+        source: .
+        target: /var/www/html
+        read_only: true
+      - composer_vendor:/var/www/html/vendor:ro
+      - symfony_runtime:/var/www/html/var
+    networks:
+      - local_browser
+    extra_hosts:
+      - 'database.invalid:127.0.0.1'
+      - 'ai-weather-by-meteosource.p.rapidapi.com:127.0.0.1'
+      - 'nominatim.openstreetmap.org:127.0.0.1'
+    restart: 'no'
+
+networks:
+  local_browser:
+    driver: bridge
+
+volumes:
+  composer_vendor:
+    external: true
+    name: meteo-v2_composer_vendor
+  symfony_runtime:
+    external: true
+    name: meteo-v2_symfony_runtime

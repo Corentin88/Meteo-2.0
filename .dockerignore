@@ -1,0 +1,10 @@
+# Allowlist: only runtime configuration is sent to the Docker build.
+# No application source, dependencies, env files, dumps, secrets or Codex files.
+**
+!Dockerfile
+!.dockerignore
+!docker/
+!docker/apache/
+!docker/apache/000-default.conf
+!docker/php/
+!docker/php/meteo.ini
