@@ -10,7 +10,7 @@ services:
       APP_ENV: local
       APP_DEBUG: '1'
       APP_SECRET: meteo-v2-local-simulation-only
-      DATABASE_URL: 'mysql://fake:fake@database.invalid:3306/meteo_simulated?serverVersion=8.0.0'
+      DATABASE_URL: "${DATABASE_URL}"
       RAPIDAPI_KEY: ''
       USERAGENT: MeteoV2-LocalSimulation
       LOCK_DSN: flock
@@ -24,6 +24,7 @@ services:
       - symfony_runtime:/var/www/html/var
     networks:
       - local_browser
+      - database
     extra_hosts:
       - 'database.invalid:127.0.0.1'
       - 'ai-weather-by-meteosource.p.rapidapi.com:127.0.0.1'
@@ -33,6 +34,9 @@ services:
 networks:
   local_browser:
     driver: bridge
+  database:
+    external: true
+    name: sgbd_default
 
 volumes:
   composer_vendor:
