@@ -156,7 +156,7 @@ pour exécuter les tests.
 - Templates
   - `templates/meteo/index.html.twig`, `templates/base.html.twig`.
 - Frontend
-  - `public/js/geolocalisation.js` (géoloc auto + clic)
+  - `public/js/geolocalisation.js` (géolocalisation au clic)
   - `public/js/meteo.js` (UI : messages, couleurs de températures)
   - `public/assets/icons/...` (icônes météo)
 
@@ -265,7 +265,8 @@ même après erreur ; ni retry ni redirection HTTP. L'activation du renouvelleme
 normal demande ensuite `METEO_REAL_WEATHER_ENABLED=1` dans le fichier privé et une
 recréation du seul service applicatif avec la commande du mode réel ci-dessus.
 La géolocalisation est déclenchée uniquement au clic ; Nominatim résout les villes
-après validation, puis Meteosource reçoit leurs coordonnées. Le reverse GPS reste désactivé. PHPUnit conserve les fixtures et le transport simulés.
+après validation, puis Meteosource reçoit leurs coordonnées. Le nom du lieu GPS
+est résolu via le géocodage inverse Nominatim en cache. PHPUnit conserve les fixtures et le transport simulés.
 
 Les favoris (10 villes maximum) restent dans le navigateur et ne déclenchent
 aucun préchargement météo. Chaque ville conserve son propre cache ; ouvrir un
@@ -329,6 +330,50 @@ préservant sa date d'acquisition. `/daily` RapidAPI peut omettre le fuseau : il
 reste alors inconnu. Aucun essai réel supplémentaire n'est autorisé par ces outils.
 
 ---
+
+## PWA et installation
+
+Le site et la PWA partagent Symfony/Twig. Le manifest propose le mode standalone,
+les icônes 192/512 px et l'icône iOS 180 px reprennent le nuage de l'interface.
+Sur Android et ordinateur compatibles, le bouton « Installer l'application »
+apparaît uniquement quand le navigateur fournit une invitation utilisable.
+Sur iPhone/iPad : ouvrir dans Safari, Partager → Sur l'écran d'accueil → Ajouter.
+Les instructions sont masquées en mode standalone.
+
+Le service worker précharge seulement la page `/offline` et les ressources statiques.
+Les pages météo déjà affichées sont enregistrées séparément par lieu : dix au maximum,
+pendant sept jours au maximum. Elles gardent la date de récupération, affichent
+« Hors connexion — données anciennes » dès le rendu et retirent alertes et
+formulaires d'actualisation. Une ville absente du cache affiche un état vide,
+sans réutiliser les prévisions d'une autre ville. Les erreurs HTTP ne remplissent
+pas ce cache. Favoris et thèmes restent dans leur stockage local existant.
+Les coordonnées n'apparaissent pas en clair dans les clés du cache navigateur
+et les champs GPS/CSRF sont retirés des copies hors ligne.
+
+La position est demandée au clic uniquement, arrondie à quatre décimales pour la
+météo et à trois pour le nom Nominatim. Le géocodage inverse utilise le cache
+Symfony et la même limite globale d'une requête Nominatim par seconde que la
+recherche. Refus, timeout ou nom indisponible conservent la recherche manuelle.
+
+Aucun rafraîchissement météo en arrière-plan, à l'installation ou au retour du réseau.
+Une mise à jour du service worker attend le bouton « Mettre à jour l'application »
+avant activation et rechargement. Pour changer les ressources, incrémenter ensemble
+`VERSION` dans `public/sw.js` et `framework.assets.version` dans
+`config/packages/assets.yaml`. Le nettoyage ne touche qu'aux anciens caches statiques
+Météo V2 ; le cache météo navigateur reste distinct du cache fournisseur et des quotas SQL.
+
+Tests locaux : Docker V2 démarré, Node.js et Chrome installés, puis `npm ci` et
+`npm run test:frontend`. Le serveur de test est temporaire sur `http://localhost:8096`
+et rend des fixtures via Symfony en environnement `test`, sans réseau fournisseur.
+`npm run pwa:icons` régénère les PNG depuis le SVG local. PHPUnit et PHPStan restent
+exécutés dans le conteneur. Les essais iPhone de cette suite sont des simulations Chrome.
+
+`http://localhost` est accepté comme contexte sécurisé sur l'ordinateur. Sur un
+téléphone, `localhost` désigne le téléphone et une IP LAN en HTTP ne suffit pas :
+utiliser une URL HTTPS accessible depuis l'appareil, avec certificat reconnu,
+qui sert exclusivement la V2. Aucun tunnel ni hébergement n'est créé par ces tests.
+Pour une recette sans consommation API, utiliser des fixtures ; la consultation
+du fournisseur réel exige toujours une autorisation explicite.
 
 ## Déploiement (prod)
 - Compiler les envs :

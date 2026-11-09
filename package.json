@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "test:frontend": "playwright test",
+    "pwa:icons": "node tests/Frontend/generate-icons.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0"
+  }
+}

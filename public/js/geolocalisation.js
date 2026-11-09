@@ -9,7 +9,7 @@
         status.hidden = false;
     };
     button.addEventListener('click', () => {
-        if (!('geolocation' in navigator)) {
+        if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
             announce('La géolocalisation n’est pas disponible. Vous pouvez rechercher votre ville.');
             return;
         }
@@ -24,11 +24,13 @@
             }
             // Coordinates are used for this navigation only, never saved locally.
             const url = new URL(window.location.href);
-            url.search = new URLSearchParams({ lat: String(latitude), lon: String(longitude) }).toString();
+            url.search = new URLSearchParams({ lat: latitude.toFixed(4), lon: longitude.toFixed(4) }).toString();
             window.location.assign(url.href);
         }, error => {
             button.disabled = false;
-            announce(error.code === 1 ? 'Localisation refusée. Votre météo reste affichée ; vous pouvez rechercher une ville.' : 'Impossible de déterminer votre position. Vous pouvez rechercher une ville.');
+            announce(error.code === 1 ? 'Localisation refusée. Votre météo reste affichée ; vous pouvez rechercher une ville.'
+                : error.code === 3 ? 'La localisation a pris trop de temps. Vous pouvez rechercher une ville.'
+                : 'Impossible de déterminer votre position. Vous pouvez rechercher une ville.');
         }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
     });
 })();

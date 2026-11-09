@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+{% block title %}Hors connexion · Météo V2{% endblock %}
+{% block body %}
+    {% include 'components/status_notice.html.twig' with {type: 'warning', title: 'Prévisions indisponibles hors connexion', message: 'Aucune prévision enregistrée pour ce lieu sur cet appareil. Recherchez une ville déjà consultée ou ouvrez un favori. Une connexion est nécessaire pour obtenir de nouvelles données.'} only %}
+    <p>Les favoris et le choix du thème restent disponibles. Aucune météo ni absence de risque ne peut être confirmée hors connexion.</p>
+{% endblock %}

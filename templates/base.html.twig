@@ -2,20 +2,28 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="Votre météo en un coup d’œil : prévisions du jour, détails et tendances sur 7 jours.">
     <title>{% block title %}Météo V2 — Votre ciel, en un coup d’œil{% endblock %}</title>
+    <meta name="theme-color" content="#1765cc">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Météo V2">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/icons/pwa/apple-touch-icon.png') }}">
     <script src="{{ asset('js/meteo.js') }}" defer></script>
     <script src="{{ asset('js/geolocalisation.js') }}" defer></script>
     <script src="{{ asset('js/weather-charts.js') }}" defer></script>
+    <script src="{{ asset('js/pwa.js') }}" defer></script>
     <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
     {% block stylesheets %}{% endblock %}
 </head>
-<body>
+<body {% block body_attributes %}{% endblock %}>
     <a class="skip-link" href="#main-content">Aller au contenu</a>
     {% include 'components/app_header.html.twig' %}
     <main id="main-content" class="dashboard" tabindex="-1">
+        <div id="pwa-offline-notice" class="notice notice-warning" role="status" hidden><strong>Hors connexion — données anciennes.</strong> Ces prévisions enregistrées ne décrivent pas nécessairement les conditions actuelles. Vérifiez leur date de récupération. Les alertes ne sont pas disponibles hors connexion.</div>
         <div id="interaction-status" class="notice notice-info" role="status" hidden></div>
         <div id="loading-status" class="loading-status" role="status" hidden><span class="loading-dot" aria-hidden="true"></span>Recherche de vos prévisions…</div>
         {% block body %}{% endblock %}
@@ -25,6 +33,12 @@
         <p>Un peu de clarté sur votre journée.</p>
         <p>Source : <a href="https://www.meteosource.com/" rel="noreferrer">Meteosource</a> / RapidAPI</p>
         <p>Lieux : <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · Nominatim</p>
+        <div class="pwa-actions">
+            <button class="button" type="button" data-pwa-install hidden>Installer l'application</button>
+            <details data-pwa-ios hidden><summary>Installer sur iPhone ou iPad</summary><p>Dans Safari, ouvrez le menu Partager, puis « Sur l’écran d’accueil » et « Ajouter ». Si cette option manque, ouvrez ce site dans Safari.</p></details>
+            <button class="button" type="button" data-pwa-update hidden>Mettre à jour l'application</button>
+            <p data-pwa-status role="status" hidden></p>
+        </div>
     </footer>
     {% block javascripts %}{% endblock %}
 </body>
