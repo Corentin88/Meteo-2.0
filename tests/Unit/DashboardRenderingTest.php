@@ -15,6 +15,20 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class DashboardRenderingTest extends KernelTestCase
 {
+    public function testOfflineShellHasNoWeatherOrGeocodingSideEffects(): void
+    {
+        self::bootKernel();
+        $provider = $this->createMock(WeatherProviderInterface::class);
+        $provider->expects(self::never())->method('getWeatherByCity');
+        $provider->expects(self::never())->method('getWeatherByCoordinates');
+        self::getContainer()->set(WeatherProviderInterface::class, $provider);
+        $response = self::$kernel->handle(Request::create('/offline'));
+        self::assertSame(200, $response->getStatusCode());
+        self::assertStringContainsString('manifest.webmanifest', (string) $response->getContent());
+        self::assertStringContainsString('Prévisions indisponibles hors connexion', (string) $response->getContent());
+        self::assertStringNotContainsString('data-weather-page="true"', (string) $response->getContent());
+    }
+
     private function page(?WeatherProviderInterface $provider = null, string $query = 'Nancy'): Response
     {
         self::bootKernel();

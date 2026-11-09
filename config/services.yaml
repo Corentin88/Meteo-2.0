@@ -61,7 +61,7 @@ services:
             $baseUrl: '%env(default:nominatim_base_url:NOMINATIM_BASE_URL)%'
     App\Service\WeatherRetrievalService:
         arguments:
-            $reverseGeocodingEnabled: false
+            $reverseGeocodingEnabled: true
             $autoLoadSections: true
 
 when@test:

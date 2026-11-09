@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% block body_attributes %}data-weather-page="true"{% endblock %}
 {% block title %}Météo à {{ ville }} · Météo V2{% endblock %}
 {% block body %}
     {% if stale|default(false) %}
@@ -20,7 +21,7 @@
         {% include 'components/sun_card.html.twig' %}
     </div>
     {% include 'components/daily_forecast.html.twig' %}
-    <section class="alert-status" aria-labelledby="alerts-title">
+    <section class="alert-status" aria-labelledby="alerts-title" data-pwa-alerts>
         <span class="icon-tile">{% include 'components/icon.html.twig' with {name: 'shield'} only %}</span>
         <div><h2 id="alerts-title">Restez informé des conditions</h2>
             {% if alerts is not empty %}{% for alert in alerts %}<details class="weather-alert"><summary>{{ alert.headline|default(alert.event, true)|weather_alert_fr }} · {{ alert.severity|default(null)|weather_term_fr('severity') }}</summary><p>{{ alert.description|weather_description_fr }}</p><p class="subtle">Du {{ alert.onset|default('—', true) }} au {{ alert.expires|default('—', true) }} · {{ alert.sender|default('Source non précisée', true) }}</p>{% if alert.expires|default(null) and date(alert.expires) < date() %}<p class="subtle">Période terminée : cette alerte ne décrit pas nécessairement les conditions actuelles.</p>{% endif %}</details>{% endfor %}

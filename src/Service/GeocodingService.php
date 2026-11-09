@@ -63,23 +63,37 @@ class GeocodingService
 
     public function getCityFromCoords(float $lat, float $lon): ?string
     {
-        $url = sprintf(
-            'https://nominatim.openstreetmap.org/reverse?lat=%f&lon=%f&format=json&accept-language=fr',
-            $lat,
-            $lon
-        );
-
-        $response = $this->client->request('GET', $url, [
-            'headers' => [
-                'User-Agent' => $this->UserAgent
-            ]
-        ]);
-
-        $data = $response->toArray();
-
-        return $data['address']['city'] 
-            ?? $data['address']['town'] 
-            ?? $data['address']['village'] 
-            ?? null;
+        if (!is_finite($lat) || !is_finite($lon) || abs($lat) > 90 || abs($lon) > 180) {
+            throw new \InvalidArgumentException('Coordonnées invalides.');
+        }
+        $lat = round($lat, 3);
+        $lon = round($lon, 3);
+        $fetch = function () use ($lat, $lon): ?string {
+            $lock = $this->lockFactory?->createLock('nominatim-global');
+            if ($lock !== null && !$lock->acquire()) { throw new \RuntimeException('Recherche de lieu temporairement limitée.'); }
+            try {
+                if ($this->cache !== null) {
+                    $reserved = false;
+                    $this->cache->get('nominatim_global_second', static function (ItemInterface $item) use (&$reserved): int {
+                        $item->expiresAfter(1);
+                        $reserved = true;
+                        return time();
+                    }, 0);
+                    if (!$reserved) { throw new \RuntimeException('Recherche de lieu temporairement limitée.'); }
+                }
+                $data = $this->client->request('GET', rtrim($this->baseUrl, '/').'/reverse', [
+                    'query' => ['lat' => $lat, 'lon' => $lon, 'format' => 'jsonv2', 'accept-language' => 'fr'],
+                    'headers' => ['User-Agent' => $this->UserAgent], 'timeout' => 8, 'max_duration' => 10, 'max_redirects' => 0,
+                ])->toArray();
+                $name = $data['address']['city'] ?? $data['address']['town'] ?? $data['address']['village'] ?? null;
+                return is_string($name) && $name !== '' ? $name : null;
+            } finally { $lock?->release(); }
+        };
+        if ($this->cache === null) { return $fetch(); }
+        return $this->cache->get('nominatim_reverse_'.hash('sha256', $lat.','.$lon), static function (ItemInterface $item) use ($fetch): ?string {
+            $city = $fetch();
+            $item->expiresAfter($city === null ? 300 : 2592000);
+            return $city;
+        }, 0);
     }
 }

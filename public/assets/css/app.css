@@ -1384,6 +1384,15 @@ h2{
 
 /* Dashboard rows follow the same reading order on every screen. */
 :root { --dashboard-layout-revision: 4; scrollbar-gutter: stable; }
+.pwa-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+.pwa-actions p { max-width: 42rem; }
+.pwa-actions summary { cursor: pointer; }
+html[data-pwa-offline] [data-pwa-alerts] { display: none; }
+@media (display-mode: standalone) {
+    body { padding-bottom: env(safe-area-inset-bottom); }
+    .app-header { padding-top: env(safe-area-inset-top); }
+    .header-inner, .dashboard, .site-footer { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+}
 .dashboard-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
 .dashboard-row > * { min-width: 0; margin: 0; }
 .current-row { align-items: start; }
