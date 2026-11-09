@@ -9,10 +9,12 @@ services:
     environment:
       APP_ENV: local
       APP_DEBUG: '1'
-      APP_SECRET: meteo-v2-local-simulation-only
+      APP_SECRET: '${APP_SECRET:?Private APP_SECRET required}'
       DATABASE_URL: "${DATABASE_URL}"
-      RAPIDAPI_KEY: ''
-      USERAGENT: MeteoV2-LocalSimulation
+      RAPIDAPI_KEY: '${RAPIDAPI_KEY:-}'
+      METEO_REAL_WEATHER_ENABLED: '${METEO_REAL_WEATHER_ENABLED:-0}'
+      WEATHER_CACHE_DIR: /var/cache/meteo-weather
+      USERAGENT: '${USERAGENT:-MeteoV2/2.0}'
       LOCK_DSN: flock
       CORS_ALLOW_ORIGIN: '^http://localhost:8085$'
     volumes:
@@ -22,13 +24,12 @@ services:
         read_only: true
       - composer_vendor:/var/www/html/vendor:ro
       - symfony_runtime:/var/www/html/var
+      - weather_cache:/var/cache/meteo-weather
     networks:
       - local_browser
       - database
     extra_hosts:
       - 'database.invalid:127.0.0.1'
-      - 'ai-weather-by-meteosource.p.rapidapi.com:127.0.0.1'
-      - 'nominatim.openstreetmap.org:127.0.0.1'
     restart: 'no'
 
 networks:
@@ -45,3 +46,7 @@ volumes:
   symfony_runtime:
     external: true
     name: meteo-v2_symfony_runtime
+
+  weather_cache:
+    external: true
+    name: meteo-v2_weather_cache

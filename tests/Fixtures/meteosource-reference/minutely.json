@@ -1,0 +1,252 @@
+{
+  "lat": "37.81021N",
+  "lon": "122.42282W",
+  "elevation": 0,
+  "timezone": "America/Los_Angeles",
+  "units": "us",
+  "minutely": {
+    "summary": "No precipitation over the next hour.",
+    "data": [
+      {
+        "date": "2022-02-17T04:05:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:06:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:07:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:08:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:09:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:10:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:11:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:12:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:13:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:14:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:15:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:16:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:17:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:18:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:19:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:20:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:21:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:22:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:23:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:24:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:25:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:26:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:27:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:28:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:29:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:30:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:31:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:32:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:33:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:34:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:35:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:36:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:37:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:38:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:39:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:40:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:41:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:42:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:43:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:44:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:45:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:46:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:47:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:48:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:49:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:50:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:51:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:52:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:53:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:54:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:55:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:56:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:57:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:58:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T04:59:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T05:00:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T05:01:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T05:02:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T05:03:00",
+        "precipitation": 0
+      },
+      {
+        "date": "2022-02-17T05:04:00",
+        "precipitation": 0
+      }
+    ]
+  }
+}

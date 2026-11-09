@@ -1,10 +1,13 @@
 {% extends 'base.html.twig' %}
-{% block title %}Météo indisponible{% endblock %}
+{% block title %}{{ errorTitle|default('Météo indisponible') }} · Météo V2{% endblock %}
 {% block body %}
-    <main class="container" role="main">
-        <h1>Météo momentanément indisponible</h1>
-        <p>Les prévisions ne peuvent pas être récupérées et aucune donnée en cache n’est disponible. Veuillez réessayer plus tard.</p>
-        <p>Alertes météo indisponibles : cela ne confirme pas une absence de risque.</p>
-        <a href="{{ path('meteo') }}">Revenir à la météo</a>
-    </main>
+    <section class="card error-card" aria-labelledby="error-title">
+        <span class="error-illustration">{% include 'components/icon.html.twig' with {name: 'cloud'} only %}</span>
+        <p class="eyebrow">UNE ÉCLAIRCIE SE FAIT ATTENDRE</p>
+        <h1 id="error-title">{{ errorTitle|default('Météo momentanément indisponible') }}</h1>
+        <p>{{ errorMessage|default('Les prévisions ne peuvent pas être récupérées et aucune donnée en cache n’est disponible. Veuillez réessayer plus tard.') }}</p>
+        {% if retryAfter|default(null) %}<p class="retry-message">Vous pourrez réessayer dans {{ retryAfter }} secondes.</p>{% endif %}
+        <a class="button button-primary" href="{{ path('meteo', {ville: searchCity|default('Nancy', true)}) }}">Revenir à la météo</a>
+        <p class="subtle">Alertes météo indisponibles : cela ne confirme pas une absence de risque.</p>
+    </section>
 {% endblock %}

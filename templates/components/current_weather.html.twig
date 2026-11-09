@@ -1,0 +1,10 @@
+<section class="weather-hero" aria-labelledby="current-title">
+    <div class="hero-orbit" aria-hidden="true"></div>
+    <div class="hero-copy"><p class="hero-eyebrow"><span class="status-dot" aria-hidden="true"></span>{% if currentObserved|default(false) %}{% set oldCurrent = sectionMetadata.current is defined ? sectionMetadata.current.stale : stale|default(false) %}{{ oldCurrent ? 'DERNIÈRES CONDITIONS REÇUES' : 'CONDITIONS ACTUELLES' }}{% elseif stale|default(false) %}DERNIÈRES PRÉVISIONS{% else %}PRÉVISIONS QUOTIDIENNES{% endif %}</p><h2 id="current-title">{% if currentObserved|default(false) %}{% set stamp = observedAt|default(currentFetchedAt, true) %}<time datetime="{{ stamp }}">{{ observedAt ? 'Observation du' : 'Reçu le' }} {{ stamp|date('d/m H:i', timezone|default('UTC', true)) }}</time>{% else %}{{ day }}{% endif %}</h2>
+        <div class="hero-temperature">{% if temperature is not null %}{{ temperature|number_format(0, ',', ' ') }}<span>°C</span>{% else %}<span class="missing-temperature" aria-label="Température indisponible">—</span>{% endif %}</div>
+        <p class="hero-condition">{{ weather|weather_fr }}</p>
+        <div class="temperature-range"><span><span aria-hidden="true">↘</span> Min <strong>{{ temperatureMin is not null ? temperatureMin|number_format(0, ',', ' ') ~ '°' : '—' }}</strong></span><span><span aria-hidden="true">↗</span> Max <strong>{{ temperatureMax is not null ? temperatureMax|number_format(0, ',', ' ') ~ '°' : '—' }}</strong></span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true">{% if icon|default('') matches '/^[0-9]{1,2}$/' %}<img src="{{ asset('assets/icons/weather_icons/set01/big/' ~ icon ~ '.png') }}" width="70" height="70" alt="" fetchpriority="high">{% else %}{% include 'components/icon.html.twig' with {name: 'cloud'} only %}{% endif %}<span class="hero-art-caption">Un regard sur votre journée</span></div>
+    <div class="hero-status">{% include 'components/section_status.html.twig' with {endpoint: 'current'} %}</div>
+</section>

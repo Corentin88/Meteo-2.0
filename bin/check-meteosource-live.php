@@ -11,7 +11,8 @@ use Doctrine\DBAL\Tools\DsnParser;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\HttpClient\HttpClient;
-use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseStreamInterface;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -51,7 +52,7 @@ try {
     $tracker = new WeatherApiTracker($store, new LockFactory(new FlockStore(dirname(__DIR__).'/var/lock/weather-tracking')), $cache, new NullLogger());
     // Client natif sans RetryableHttpClient ; les redirections sont interdites.
     $transport = HttpClient::create(['max_redirects' => 0, 'timeout' => 10, 'max_duration' => 15]);
-    $singleRequest = new MockHttpClient(static function (string $method, string $url, array $options) use ($transport, $directory, $run, &$sent, &$status): ResponseInterface {
+    $requestOnce = static function (string $method, string $url, array $options) use ($transport, $directory, $run, &$sent, &$status): ResponseInterface {
         if ($sent !== 0) {
             throw new LogicException('Une seule tentative autorisée.');
         }
@@ -69,7 +70,27 @@ try {
         fclose($saved);
 
         return $response;
-    });
+    };
+    $singleRequest = new class($transport, $requestOnce) implements HttpClientInterface {
+        public function __construct(private HttpClientInterface $transport, private Closure $requestOnce) {}
+
+        /** @param array<string, mixed> $options */
+        public function request(string $method, string $url, array $options = []): ResponseInterface
+        {
+            return ($this->requestOnce)($method, $url, $options);
+        }
+
+        public function stream(ResponseInterface|iterable $responses, ?float $timeout = null): ResponseStreamInterface
+        {
+            return $this->transport->stream($responses, $timeout);
+        }
+
+        /** @param array<string, mixed> $options */
+        public function withOptions(array $options): static
+        {
+            throw new LogicException('La configuration de cet essai unique est fixe.');
+        }
+    };
     $service = new WeatherApiService($singleRequest, $cache, $tracker, new MeteosourceNormalizer(), true, true);
     $forecast = $service->getWeatherData('Nancy', $run, $run);
     echo json_encode(['http_calls' => $sent, 'http_status' => $status, 'days' => count($forecast['daily']['data']), 'cached_for_homepage' => true], JSON_THROW_ON_ERROR)."\n";

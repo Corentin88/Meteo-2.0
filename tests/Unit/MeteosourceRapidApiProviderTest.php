@@ -38,7 +38,7 @@ final class MeteosourceRapidApiProviderTest extends TestCase
     private function provider(MockHttpClient $http, bool $enabled = true): MeteosourceRapidApiProvider
     {
         $tracker = new WeatherApiTracker($this->store, new LockFactory(new InMemoryStore()), $this->cache, new NullLogger());
-        $api = new WeatherApiService($http, $this->cache, $tracker, new MeteosourceNormalizer(), $enabled);
+        $api = new WeatherApiService($http, $this->cache, $tracker, new MeteosourceNormalizer(), $enabled, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         $geocoding = new GeocodingService(new MockHttpClient(static function (): never {
             throw new TransportException('Synthetic geocoding outage');
         }));
@@ -50,19 +50,11 @@ final class MeteosourceRapidApiProviderTest extends TestCase
     {
         $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
             self::assertSame('GET', $method);
-            self::assertSame('ai-weather-by-meteosource.p.rapidapi.com', parse_url($url, PHP_URL_HOST));
             self::assertSame(0, $options['max_redirects']);
             self::assertSame(10.0, (float) $options['timeout']);
             self::assertSame(15.0, (float) $options['max_duration']);
-            self::assertCount(str_contains($url, '/find_places?') ? 1 : 2, $this->store->attempts);
-            if (str_contains($url, '/find_places?')) {
-                parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
-                self::assertSame("L'Haÿ-les-Roses", $query['text']);
-
-                return new MockResponse('[{"place_id":"synthetic-id","name":"L\'Haÿ-les-Roses","timezone":"Europe/Paris"}]');
-            }
-            self::assertSame('https://ai-weather-by-meteosource.p.rapidapi.com/daily?place_id=synthetic-id&language=fr&units=metric', $url);
-
+            self::assertCount(1, $this->store->attempts);
+            self::assertSame('https://ai-weather-by-meteosource.p.rapidapi.com/daily?lat=1&lon=2&language=fr&units=metric', $url);
             return new MockResponse(json_encode(MeteosourceNormalizerTest::fixture(), JSON_THROW_ON_ERROR));
         });
         $provider = $this->provider($http);
@@ -71,8 +63,8 @@ final class MeteosourceRapidApiProviderTest extends TestCase
         self::assertSame($first, $provider->getWeatherByCity("L'Haÿ-les-Roses"));
         self::assertSame("L'Haÿ-les-Roses", $first['city']);
         self::assertSame(18.0, $first['data'][0]['wind']['speed']);
-        self::assertSame(2, $http->getRequestsCount());
-        self::assertSame(['succeeded', 'succeeded'], array_column($this->store->attempts, 'status'));
+        self::assertSame(1, $http->getRequestsCount());
+        self::assertSame(['succeeded'], array_column($this->store->attempts, 'status'));
     }
 
     public function testCoordinatesKeepForecastWhenGeocodingFails(): void
@@ -82,6 +74,23 @@ final class MeteosourceRapidApiProviderTest extends TestCase
         self::assertSame('Position actuelle', $result['city']);
         self::assertCount(2, $result['data']['daily']['data']);
         self::assertCount(1, $this->store->attempts);
+    }
+
+    public function testOneProviderResponseFeedsDailyCurrentHourlyAndAlertsWithoutAnotherCall(): void
+    {
+        $payload = MeteosourceNormalizerTest::fixture();
+        $payload['current'] = ['date' => '2026-11-09T11:00:00Z', 'temperature' => 2];
+        $payload['hourly'] = ['data' => [['date' => '2026-11-09T12:00:00Z', 'temperature' => 3]]];
+        $payload['alerts'] = ['data' => []];
+        $http = new MockHttpClient(new MockResponse(json_encode($payload, JSON_THROW_ON_ERROR)));
+        $provider = $this->provider($http);
+        $first = $provider->getWeatherByCoordinates(0.0, 0.0);
+        self::assertSame($first, $provider->getWeatherByCoordinates(0.0, 0.0));
+        self::assertSame(2.0, $first['current']['temperature']);
+        self::assertCount(1, $first['hourly']);
+        self::assertSame('queried', $first['alertsStatus']);
+        self::assertCount(1, $this->store->attempts);
+        self::assertSame(1, $http->getRequestsCount());
     }
 
     /** @return iterable<string, array{int}> */
@@ -109,15 +118,14 @@ final class MeteosourceRapidApiProviderTest extends TestCase
     public function testInvalidDataIsTrackedAsFailureAndNeverCached(): void
     {
         $http = new MockHttpClient([
-            new MockResponse('[{"place_id":"synthetic","name":"Nancy"}]'),
             new MockResponse('{"units":"metric","timezone":"Europe/Paris","daily":{"data":[]}}'),
         ]);
         $this->expectException(InvalidWeatherDataException::class);
         try {
             $this->provider($http)->getWeatherByCity('Nancy');
         } finally {
-            self::assertSame('invalid_data', $this->store->attempts[1]['error_code']);
-            self::assertSame('failed', $this->store->attempts[1]['status']);
+            self::assertSame('invalid_data', $this->store->attempts[0]['error_code']);
+            self::assertSame('failed', $this->store->attempts[0]['status']);
             self::assertFalse($this->cache->getItem('meteosource_v1_weather_data_nancy')->isHit());
         }
     }

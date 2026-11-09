@@ -6,7 +6,7 @@ Application météo avec Symfony 7.2 qui permet :
 - Affichage du jour et des 7 prochains jours avec icônes.
 
 Elle s’appuie sur :
-- OpenStreetMap Nominatim (reverse geocoding) pour déduire la ville depuis des coordonnées GPS.
+- OpenStreetMap Nominatim pour résoudre les villes validées en coordonnées.
 - RapidAPI (Meteosource) pour récupérer les prévisions.
 - Cache Symfony pour limiter les appels API.
 
@@ -89,31 +89,40 @@ USERAGENT="YourAppName/1.0 (contact@example.com)"
   - Par coordonnées : `/?lat=48.6921&lon=6.1844`
 
 UI :
-- Champ de ville + bouton Rechercher.
-- Icône « 🎯 » pour géolocalisation navigateur.
-- Fallback automatique vers `Nancy` en cas d’échec ou d’absence de paramètres.
+- Dashboard responsive avec prévisions du jour, détails et liste sur 7 jours.
+- Recherche de ville et géolocalisation au clic, utilisables sans compte.
+- Thèmes clair, sombre et système ; seul le thème est mémorisé localement.
+- Chargement annoncé, données anciennes datées et erreurs explicites, sans
+  redirection silencieuse. Les informations météo manquantes restent signalées.
+- Les données quotidiennes sont présentées comme des prévisions, pas comme une
+  observation en temps réel. Nancy est le lieu initial en l'absence de paramètres.
+
+Tous les modes applicatifs (`dev`, `local`, `real`, `prod`) utilisent Meteosource.
+Les fixtures, le fournisseur simulé et le client HTTP hors ligne restent exclusivement
+dans `tests/Support/` et dans la configuration `when@test`. Les styles, scripts et icônes
+du dashboard sont servis localement, sans CDN.
 
 ---
 
 ## APIs utilisées
 - Nominatim (OpenStreetMap)
-  - Reverse : `https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lon}&format=json&accept-language=fr`
+  - Recherche validée : `https://nominatim.openstreetmap.org/search?q={ville}&format=jsonv2&limit=1&accept-language=fr`.
+  - Cache des lieux : 30 jours ; verrou global et maximum 1 requête/seconde, sans autocomplétion.
+  - Serveur configurable par `NOMINATIM_BASE_URL`. Attribution OpenStreetMap dans le pied de page.
   - Header requis : `User-Agent: <USERAGENT>`
   - Politique : https://operations.osmfoundation.org/policies/nominatim/
 
 - Meteosource via RapidAPI
-  - Rechercher un lieu : `https://ai-weather-by-meteosource.p.rapidapi.com/find_places?text={city}&language=fr`
-  - Données quotidiennes :
-    - par `place_id` : `.../daily?place_id={id}&language=fr&units=metric`
-    - par coordonnées : `.../daily?lat={lat}&lon={lon}&language=fr&units=metric`
+  - Routes météo : `current`, `daily`, `hourly`, `astro`, `alerts`.
+  - Toutes utilisent les coordonnées `lat` et `lon`, avec `language=fr`.
+  - `units=metric` est demandé pour les routes de mesures ; aucun `find_places` ni `find_places_prefix`.
   - Headers :
     - `x-rapidapi-host: ai-weather-by-meteosource.p.rapidapi.com`
     - `x-rapidapi-key: <RAPIDAPI_KEY>`
 
-Le fournisseur actif hors développement est `MeteosourceRapidApiProvider`, via
-`WeatherProviderInterface`. Il conserve les endpoints RapidAPI existants
-`find_places` / `daily` et réutilise le transport, les quotas, l'idempotence et le
-cache Symfony. Les environnements `dev`, `local` et `test` utilisent le fournisseur
+Le fournisseur applicatif est `MeteosourceRapidApiProvider`, via
+`WeatherProviderInterface`. Il exploite les cinq routes météo RapidAPI et réutilise le transport, les quotas, l'idempotence et le
+cache Symfony. Seul l'environnement `test` utilise le fournisseur
 simulé et un client HTTP hors ligne. Les appels authentifiés sont désactivés par
 défaut : `METEO_REAL_WEATHER_ENABLED=1` ne doit être défini qu'après accord pour
 consommer l'API, avec une clé et une période de quota valides.
@@ -140,7 +149,7 @@ pour exécuter les tests.
   - `src/Controller/MeteoController.php` (route `/`)
 - Services
   - `src/Service/InputValidationService.php` : validation ville/coordonnées.
-  - `src/Service/GeocodingService.php` : Nominatim reverse (header `User-Agent`).
+  - `src/Service/GeocodingService.php` : recherche Nominatim en cache, limitée globalement à 1 requête/seconde.
   - `src/Service/WeatherApiService.php` : appels RapidAPI + cache 12h.
   - `src/Service/WeatherRetrievalService.php`, `src/Service/WeatherFormattingService.php` : orchestration/formatage (référencés par le contrôleur).
 - Les classes de l'ancien cache SQL sont conservées hors autoload dans `legacy/weather-cache/`.
@@ -182,8 +191,7 @@ endpoints : plafond de 90 requêtes par mois civil UTC et 20 réservations sur l
 60 dernières secondes. Une borne supplémentaire de 90 tentatives sur 31 jours
 glissants inclut les anciens essais, même sur d'autres clés de budget, et protège
 une période de facturation décalée. La période mensuelle est créée au premier besoin, sans
-remise à zéro des compteurs existants. Les recherches de lieu consomment aussi
-ce budget ; elles sont mises en cache 30 jours. Nancy utilise ses coordonnées
+remise à zéro des compteurs existants. Les recherches Nominatim sont indépendantes du budget RapidAPI et mises en cache 30 jours. Nancy utilise ses coordonnées
 connues pour éviter cette recherche. Période chevauchante, épuisée ou registre
 indisponible : aucun nouvel appel fournisseur. Le cache reste consultable.
 
@@ -199,8 +207,8 @@ verrous distribué. Les transactions SQL ne restent jamais ouvertes pendant HTTP
 
 Les dates `retain_until` sont fixées à sept jours. La purge et les agrégats de
 statistiques restent à planifier ; aucune suppression SQL n'est automatisée ici.
-Le mode `local` conserve `SimulatedWeatherProvider` et n'enregistre aucune
-consommation RapidAPI. Aucun secret ni corps de prévision n'est écrit dans SQL.
+Les fixtures et mocks des tests ne consomment jamais RapidAPI.
+Aucun secret ni corps de prévision n'est écrit dans SQL.
 
 ---
 
@@ -218,9 +226,11 @@ prévisions réussies sont conservées 7 jours pour le repli après expiration d
 « données anciennes » est affiché ; après échec, une pause de 60 secondes évite
 les tentatives répétées. Les opérations avec clé d'idempotence gardent leurs erreurs.
 
-## Docker : simulation et fournisseur réel
+## Docker : développement et fournisseur réel
 
-Les fichiers Compose sont indépendants (ne pas les superposer) :
+Les fichiers Compose sont indépendants (ne pas les superposer). `local` active
+le debug de développement ; `real` le désactive. Tous deux utilisent le même
+fournisseur réel et le même volume météo persistant :
 
 ```bash
 docker compose --env-file .env.docker.local -f compose.local.yaml up -d --no-deps meteo-v2
@@ -244,8 +254,53 @@ consomme le budget global. Un marqueur persistant interdit de relancer cet essai
 même après erreur ; ni retry ni redirection HTTP. L'activation du renouvellement
 normal demande ensuite `METEO_REAL_WEATHER_ENABLED=1` dans le fichier privé et une
 recréation du seul service applicatif avec la commande du mode réel ci-dessus.
-La géolocalisation est déclenchée uniquement au clic ; le géocodage Nominatim
-reste hors ligne en mode réel. PHPUnit conserve les fixtures et le transport simulés.
+La géolocalisation est déclenchée uniquement au clic ; Nominatim résout les villes
+après validation, puis Meteosource reçoit leurs coordonnées. Le reverse GPS reste désactivé. PHPUnit conserve les fixtures et le transport simulés.
+
+Les favoris (10 villes maximum) restent dans le navigateur et ne déclenchent
+aucun préchargement météo. Chaque ville conserve son propre cache ; ouvrir un
+favori réutilise ce cache. Les coordonnées GPS ne sont pas enregistrées en favoris.
+
+Les exemples fournis des 11 routes sont conservés dans `tests/Fixtures/meteosource-reference/`.
+Ils servent uniquement aux tests ; aucun exemple ancien n'alimente le cache réel.
+Le normaliseur traite séparément `current`, `daily`, `hourly`, `astro`, `alerts`
+et leurs fuseaux, les métriques et la conversion explicite des
+exemples US. `/current` ne fournit pas de date d'observation dans la référence :
+l'interface affiche la date réelle de récupération, sans en inventer une.
+
+La recherche ou la sélection d'une ville charge automatiquement `daily`, `current`,
+`hourly` et `astro`, en réutilisant leurs caches. Durées de fraîcheur : quotidien
+12 h, conditions 30 min, heures 1 h, astronomie 24 h. Les erreurs secondaires
+laissent les données principales affichées et appliquent une pause avant de
+réessayer (2 min pour les conditions/heures, 1 h pour l'astronomie).
+Les alertes sont interrogées automatiquement au plus toutes les 6 h par lieu ;
+leur fraîcheur reste de 15 min et leur date est toujours affichée. Le bouton
+protégé par CSRF permet aussi de consulter les alertes à la demande.
+La réservation SQL des sections secondaires laisse deux requêtes disponibles
+pour les conditions actuelles et les prévisions quotidiennes, y compris sur
+la borne glissante de 31 jours. Le plafond global de 90/mois et 20/minute reste
+appliqué atomiquement. Le repli conserve jusqu'à 7 jours de données réelles.
+Les réponses effectivement groupées sont réparties dans les caches sans nouvel
+appel ; aucun endpoint groupé du contrat direct n'est supposé accessible via RapidAPI.
+`minutely` et ses contrôles ont été supprimés du dashboard et du client météo.
+
+Les codes météo restent inchangés dans les données internes. `WeatherLabels`
+centralise les libellés français, les phases lunaires, directions du vent,
+types de précipitation et niveaux de gravité. Les filtres Twig les appliquent
+aussi aux anciens caches. Une condition inconnue ou une description étrangère
+non traduisible reçoit un message français explicite, jamais un code technique.
+`language=fr` reste demandé aux endpoints météo.
+
+`WeatherEndpoint` réserve `historical_weather` et `weather_statistics` pour une
+extension future ; ces routes ne peuvent pas être demandées depuis le dashboard.
+Les journées ont des détails dépliables ; le graphique horaire dispose d'un tableau
+accessible et le graphique horaire conserve un tableau accessible.
+
+Les 36 icônes PNG numérotées font 70 × 70 px. Le héros les affichait à 240 px :
+il les affiche désormais à leur taille native, en conservant les petites icônes
+et les correspondances. Le sprite 420 × 420 est une grille de ces mêmes petites
+images, pas une source HD. Une grande icône nette demanderait les originaux HD
+du même jeu ; aucune interpolation ni conversion artificielle en SVG n'est utilisée.
 
 La réponse de l'essai diagnostique autorisé est conservée uniquement dans le
 volume runtime, avec permissions `0600`. `bin/replay-meteosource.php` affiche sa

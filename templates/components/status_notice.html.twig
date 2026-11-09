@@ -1,0 +1,3 @@
+<aside class="notice notice-{{ type }}" {% if type == 'warning' %}role="status"{% else %}role="note"{% endif %}>
+    <span class="notice-marker" aria-hidden="true">{% if type == 'warning' %}!{% else %}i{% endif %}</span><p><strong>{{ title }}</strong> {{ message }}</p>
+</aside>

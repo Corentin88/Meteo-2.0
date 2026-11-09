@@ -113,14 +113,14 @@ class WeatherApiTracker
      */
     public function attempt(string $refreshId, string $endpoint, callable $request, callable $decode): array
     {
-        if (!in_array($endpoint, ['find_places', 'daily'], true)) {
+        if (!in_array($endpoint, ['current', 'daily', 'hourly', 'astro', 'alerts'], true)) {
             throw new \InvalidArgumentException('Endpoint météo non suivi');
         }
         $cooldown = $this->cache->getItem('weather_meteosource_cooldown')->get();
         if (is_int($cooldown) && $cooldown > $this->now()->getTimestamp()) {
             throw new WeatherTrackingException('provider_rate_limited', 429);
         }
-        $id = $this->store->reserveAttempt($refreshId, $endpoint, $this->now());
+        $id = $this->store->reserveAttempt($refreshId, $endpoint, $this->now(), in_array($endpoint, ['hourly', 'astro', 'alerts'], true) ? 2 : 0);
         $start = hrtime(true);
         $httpStatus = null;
         try {

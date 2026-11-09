@@ -49,11 +49,11 @@ class WeatherTrackingStore
         });
     }
 
-    public function reserveAttempt(string $refreshId, string $endpoint, \DateTimeImmutable $now): string
+    public function reserveAttempt(string $refreshId, string $endpoint, \DateTimeImmutable $now, int $minimumRemaining = 0): string
     {
         $this->guard();
 
-        return $this->connection->transactional(function (Connection $db) use ($refreshId, $endpoint, $now): string {
+        return $this->connection->transactional(function (Connection $db) use ($refreshId, $endpoint, $now, $minimumRemaining): string {
             $timestamp = $now->format('Y-m-d H:i:s');
             if ($this->automaticMonthlyPeriod) {
                 $start = $now->modify('first day of this month')->setTime(0, 0);
@@ -73,7 +73,7 @@ class WeatherTrackingStore
                 throw new WeatherTrackingException('quota_period_unavailable');
             }
             $period = $periods[0];
-            if ((int) $period['reserved_requests'] >= min(90, (int) $period['request_limit'])) {
+            if ((int) $period['reserved_requests'] >= min(90, (int) $period['request_limit']) - $minimumRemaining) {
                 throw new WeatherTrackingException('quota_exhausted', 429);
             }
             // Inclure aussi les anciens essais sur d'autres clés de budget.
@@ -81,7 +81,7 @@ class WeatherTrackingStore
             if ($this->automaticMonthlyPeriod && (int) $db->fetchOne(
                 'SELECT COUNT(*) FROM weather_api_attempt a INNER JOIN weather_quota_period q ON q.id = a.quota_period_id WHERE q.provider = ? AND a.reserved_at >= ?',
                 ['meteosource', $now->modify('-31 days')->format('Y-m-d H:i:s')],
-            ) >= 90) {
+            ) >= 90 - $minimumRemaining) {
                 throw new WeatherTrackingException('quota_exhausted', 429);
             }
             // Le verrou de période sérialise toutes les réservations du budget.

@@ -103,4 +103,48 @@ final class MeteosourceNormalizerTest extends TestCase
         $this->expectException(InvalidWeatherDataException::class);
         (new MeteosourceNormalizer())->places([['name' => 'Nancy', 'place_id' => 123]]);
     }
+
+    public function testPreservesRealDailyDetailsAndZeroPrecipitation(): void
+    {
+        $payload = self::fixture();
+        $payload['daily']['data'][0] += ['pressure' => 1021.4, 'visibility' => 23.5, 'cloud_cover' => 40, 'dew_point' => -3.2, 'uv_index' => 1.2];
+        $payload['daily']['data'][0]['wind'] += ['gusts' => 7, 'dir' => 'W', 'angle' => 270];
+        $day = (new MeteosourceNormalizer())->daily($payload)['daily']['data'][0];
+        self::assertSame(1021.4, $day['pressure']);
+        self::assertSame(0.0, $day['precipitation']['total']);
+        self::assertSame(25.2, $day['wind']['gusts']);
+        self::assertSame('W', $day['wind']['dir']);
+        self::assertSame(23.5, $day['visibility']);
+        self::assertSame(-3.2, $day['dew_point']);
+    }
+
+    public function testNormalizesEverySectionOfASingleResponseWithoutCreatingMissingData(): void
+    {
+        $payload = self::fixture();
+        $payload['current'] = ['date' => '2026-11-08T10:30:00+01:00', 'temperature' => 0, 'humidity' => 75];
+        $payload['hourly'] = ['data' => [['date' => '2026-11-08T11:00:00+01:00', 'temperature' => 2]]];
+        $payload['daily']['data'][0]['astro']['sun'] = ['rise' => '2026-11-08T07:30:00+01:00', 'set' => '17:30:00'];
+        $payload['alerts'] = ['data' => [['event' => 'Alerte fictive de test', 'description' => '<script>test</script>']]];
+        $result = (new MeteosourceNormalizer())->daily($payload);
+        self::assertSame(0.0, $result['current']['temperature']);
+        self::assertNull($result['current']['feels_like']);
+        self::assertSame('2026-11-08T10:30:00+01:00', $result['current']['observedAt']);
+        self::assertCount(1, $result['hourly']);
+        self::assertSame('2026-11-08T17:30:00', $result['astronomy']['set']);
+        self::assertSame('queried', $result['alertsStatus']);
+        self::assertCount(1, $result['alerts']);
+    }
+
+    public function testAbsentSectionsStayUnavailableAndUnstampedObservationIsNotInvented(): void
+    {
+        $payload = self::fixture();
+        $payload['current'] = ['temperature' => 12];
+        $result = (new MeteosourceNormalizer())->daily($payload);
+        self::assertNull($result['current']);
+        self::assertSame([], $result['hourly']);
+        self::assertNull($result['astronomy']);
+        self::assertSame('unavailable', $result['alertsStatus']);
+        self::assertNull($result['daily']['data'][1]['pressure']);
+        self::assertNull($result['daily']['data'][1]['precipitation']['total']);
+    }
 }

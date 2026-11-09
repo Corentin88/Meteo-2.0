@@ -1,0 +1,13 @@
+{% set metadata = sectionMetadata[endpoint]|default(null) %}
+{% if metadata %}
+    <p class="subtle">{% if metadata.stale %}<strong>Données anciennes.</strong> {% endif %}Récupération : <time datetime="{{ metadata.fetchedAt }}">{{ metadata.fetchedAt|date('d/m/Y H:i', timezone|default('UTC', true)) }}</time>{% if timezone|default(null) %} · {{ timezone }}{% endif %}</p>
+{% endif %}
+{% if location.lat is defined and location.lon is defined %}
+    <form action="{{ path('meteo_section', {endpoint: endpoint}) }}" method="post" data-weather-search class="section-request">
+        <input type="hidden" name="_token" value="{{ csrf_token('weather-section-' ~ endpoint) }}">
+        <input type="hidden" name="lat" value="{{ location.lat }}"><input type="hidden" name="lon" value="{{ location.lon }}">
+        {% if canFavorite|default(false) %}<input type="hidden" name="ville" value="{{ ville }}">{% endif %}
+        <button type="submit" class="button">{{ metadata ? 'Consulter / actualiser' : 'Charger ' ~ label }}</button>
+        <span class="subtle">Cache partagé · jusqu’à 1 requête si nécessaire</span>
+    </form>
+{% endif %}

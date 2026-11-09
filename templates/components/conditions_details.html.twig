@@ -1,0 +1,36 @@
+<section class="card conditions-details" aria-labelledby="details-title">
+    <div class="section-heading"><h2 id="details-title">Dans le détail</h2><span class="subtle">{{ currentObserved ? 'Observation' : 'Données quotidiennes' }}</span></div>
+    <div class="stats-grid">
+        {% include 'components/weather_stat.html.twig' with {symbol: 'droplet', label: 'Humidité', value: humidity, unit: '%', note: 'Humidité relative'} only %}
+        {% include 'components/weather_stat.html.twig' with {symbol: 'wind', label: 'Vent', value: windSpeed, unit: 'km/h', note: 'Vitesse moyenne'} only %}
+        {% include 'components/weather_stat.html.twig' with {symbol: 'rain', label: 'Risque de pluie', value: probabilityPrecipitation, unit: '%', note: 'Probabilité de précipitation'} only %}
+        {% include 'components/weather_stat.html.twig' with {symbol: 'thermometer', label: 'Ressenti', value: feelsLike, unit: '°C', note: 'Température ressentie'} only %}
+    </div>
+    <button class="button weather-details-trigger" type="button" data-weather-details-open aria-haspopup="dialog" aria-controls="weather-details-dialog" hidden>Voir tous les détails</button>
+    <details class="additional-details secondary-metrics" data-weather-details-fallback>
+        <summary>Voir tous les détails</summary>
+        <div data-weather-details-content>
+        <p class="weather-summary">{{ summary|weather_description_fr }}</p>
+        <dl class="additional-metrics">
+            <div><dt>Pression atmosphérique</dt><dd>{{ pressure is not null ? pressure|number_format(0, ',', ' ') ~ ' hPa' : '—' }}</dd></div>
+            <div><dt>Précipitations cumulées</dt><dd>{{ precipitationTotal is not null ? precipitationTotal|number_format(1, ',', ' ') ~ ' mm' : '—' }}</dd></div>
+            <div><dt>Rafales</dt><dd>{{ windGusts is not null ? windGusts|number_format(0, ',', ' ') ~ ' km/h' : '—' }}</dd></div>
+            <div><dt>Direction du vent</dt><dd>{{ windDirection|weather_term_fr('direction') }}</dd></div>
+            <div><dt>Visibilité</dt><dd>{{ visibility is not null ? visibility|number_format(1, ',', ' ') ~ ' km' : '—' }}</dd></div>
+            <div><dt>Couverture nuageuse</dt><dd>{{ cloudCover is not null ? cloudCover|number_format(0, ',', ' ') ~ ' %' : '—' }}</dd></div>
+            <div><dt>Point de rosée</dt><dd>{{ dewPoint is not null ? dewPoint|number_format(1, ',', ' ') ~ ' °C' : '—' }}</dd></div>
+            <div><dt>Indice UV</dt><dd>{{ uvIndex is not null ? uvIndex|number_format(1, ',', ' ') : '—' }}</dd></div>
+            <div><dt>Probabilité d’orage</dt><dd>{{ probabilityStorm is not null ? probabilityStorm|number_format(0, ',', ' ') ~ ' %' : '—' }}</dd></div>
+            <div><dt>Probabilité de gel</dt><dd>{{ probabilityFreeze is not null ? probabilityFreeze|number_format(0, ',', ' ') ~ ' %' : '—' }}</dd></div>
+            <div><dt>Type de précipitation</dt><dd>{{ precipitationType|weather_term_fr('precipitation') }}</dd></div>
+        </dl>
+        </div>
+    </details>
+    <dialog class="weather-modal" id="weather-details-dialog" aria-labelledby="weather-details-title" data-weather-details-modal>
+        <div class="weather-modal-heading">
+            <h2 id="weather-details-title">Tous les détails météo</h2>
+            <button class="button" type="button" data-weather-details-close autofocus>Fermer<span class="sr-only"> les détails météo</span></button>
+        </div>
+        <div class="weather-modal-body" data-weather-details-slot></div>
+    </dialog>
+</section>

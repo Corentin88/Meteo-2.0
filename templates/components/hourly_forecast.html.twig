@@ -1,0 +1,13 @@
+<section class="card" aria-labelledby="hourly-title">
+    <div class="section-heading"><h2 id="hourly-title">Prévisions horaires</h2></div>
+    {% if hourlyForecast is not empty %}
+        <p class="subtle">Courbe : température (°C). Barres : précipitations cumulées sur l’heure (mm). {{ timezone|default('Fuseau non renseigné', true) }}</p>
+        <div class="chart-host" data-weather-chart aria-label="Évolution des températures et précipitations horaires"></div>
+        <details><summary class="detail-summary">Données horaires détaillées</summary><div class="weather-table-scroll" tabindex="0" role="region" aria-label="Tableau des prévisions horaires">
+            <table class="weather-table" data-hourly-data><caption>Valeurs fournies par Meteosource</caption><thead><tr><th scope="col">Heure locale</th><th scope="col">Conditions</th><th scope="col">Température °C</th><th scope="col">Pluie mm</th><th scope="col">Vent km/h</th></tr></thead><tbody>
+            {% for hour in hourlyForecast %}<tr data-temperature="{{ hour.temperature }}" data-rain="{{ hour.precipitation.total }}" data-label="{{ hour.date|slice(11, 5) }}"><th scope="row"><time datetime="{{ hour.date }}">{{ hour.date|slice(0, 10) }} {{ hour.date|slice(11, 5) }}</time></th><td>{{ hour.weather|default(null)|weather_fr }}</td><td>{{ hour.temperature is not null ? hour.temperature|number_format(1, ',', ' ') : '—' }}</td><td>{{ hour.precipitation.total is not null ? hour.precipitation.total|number_format(1, ',', ' ') : '—' }}</td><td>{{ hour.wind.speed is not null ? hour.wind.speed|number_format(0, ',', ' ') : '—' }}</td></tr>{% endfor %}
+            </tbody></table>
+        </div></details>
+    {% else %}<p class="subtle">Aucune donnée horaire chargée.</p>{% endif %}
+    {% include 'components/section_status.html.twig' with {endpoint: 'hourly'} %}
+</section>

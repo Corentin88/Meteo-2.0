@@ -1,0 +1,16 @@
+<header class="app-header">
+    <div class="header-inner">
+        <a class="brand" href="{{ path('meteo') }}" aria-label="Météo V2, accueil"><span class="brand-mark">{% include 'components/icon.html.twig' with {name: 'cloud'} only %}</span>Météo<span class="brand-version">V2</span></a>
+        <form class="search-form" action="{{ path('meteo') }}" method="get" role="search" data-weather-search>
+            <label class="sr-only" for="city-search">Rechercher une ville</label>
+            {% include 'components/icon.html.twig' with {name: 'search'} only %}
+            <input id="city-search" type="search" name="ville" placeholder="Où voulez-vous aller ?" value="{{ ville|default(searchCity|default('')) }}" maxlength="50" required autocomplete="off">
+            <button type="submit" class="search-submit" aria-label="Rechercher la météo">{% include 'components/icon.html.twig' with {name: 'search'} only %}</button>
+        </form>
+        <div class="header-actions">
+            {% include 'components/favorites.html.twig' %}
+            <button class="button button-quiet geo-button" type="button" data-geolocation hidden>{% include 'components/icon.html.twig' with {name: 'location'} only %}<span>Ma position</span></button>
+            <div class="theme-control" data-theme-control hidden><label for="theme-choice">{% include 'components/icon.html.twig' with {name: 'sun'} only %}<span class="sr-only">Thème de l’interface</span></label><select id="theme-choice" aria-label="Thème de l’interface"><option value="system">Auto</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>
+        </div>
+    </div>
+</header>

@@ -1,21 +1,12 @@
-# This file is the entry point to configure your own services.
-# Files in the packages/ subdirectory configure your dependencies.
-
-# Put parameters here that don't need to change on each machine where the app is deployed
-# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
-    weather_budget_key: 'rapidapi-main'
     weather_real_calls_enabled: false
-    weather_automatic_monthly_period: false
+    weather_cache_directory: '%kernel.project_dir%/var/weather-cache'
+    nominatim_base_url: 'https://nominatim.openstreetmap.org'
 
 services:
-    # default configuration for services in *this* file
     _defaults:
-        autowire: true      # Automatically injects dependencies in your services.
-        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
-
-    # makes classes in src/ available to be used as services
-    # this creates a service per class whose id is the fully-qualified class name
+        autowire: true
+        autoconfigure: true
     App\:
         resource: '../src/'
         exclude:
@@ -23,82 +14,54 @@ services:
             - '../src/Entity/'
             - '../src/Kernel.php'
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
     App\Weather\WeatherProviderInterface: '@App\Weather\Meteosource\MeteosourceRapidApiProvider'
 
     App\Weather\Tracking\WeatherTrackingStore:
         arguments:
-            $budgetKey: '%env(default:weather_budget_key:METEO_RAPIDAPI_BUDGET_KEY)%'
-            $automaticMonthlyPeriod: '%weather_automatic_monthly_period%'
+            $budgetKey: 'rapidapi-main'
+            $automaticMonthlyPeriod: true
 
     weather.tracking.flock_store:
         class: Symfony\Component\Lock\Store\FlockStore
         arguments: ['%kernel.project_dir%/var/lock/weather-tracking']
-
     weather.tracking.lock_factory:
         class: Symfony\Component\Lock\LockFactory
         arguments: ['@weather.tracking.flock_store']
+    weather.persistent_cache:
+        class: Symfony\Component\Cache\Adapter\FilesystemAdapter
+        arguments: ['meteosource', 0, '%env(default:weather_cache_directory:WEATHER_CACHE_DIR)%']
 
     App\Weather\Tracking\WeatherApiTracker:
         arguments:
             $lockFactory: '@weather.tracking.lock_factory'
-            $cache: '@cache.app'
-
+            $cache: '@weather.persistent_cache'
     App\Service\WeatherApiService:
         arguments:
             $tracker: '@App\Weather\Tracking\WeatherApiTracker'
             $normalizer: '@App\Weather\Meteosource\MeteosourceNormalizer'
             $realCallsEnabled: '%env(bool:default:weather_real_calls_enabled:METEO_REAL_WEATHER_ENABLED)%'
             $cache: '@weather.persistent_cache'
-
-    weather.persistent_cache:
-        class: Symfony\Component\Cache\Adapter\FilesystemAdapter
-        arguments: ['meteosource', 0, '%kernel.project_dir%/var/weather-cache']
-
-when@real:
-    parameters:
-        weather_automatic_monthly_period: true
-    services:
-        _defaults:
-            autowire: true
-            autoconfigure: true
-        App\Weather\Tracking\WeatherTrackingStore:
-            arguments:
-                $budgetKey: 'rapidapi-main'
-                $automaticMonthlyPeriod: true
-        App\Service\WeatherApiService:
-            arguments:
-                $tracker: '@App\Weather\Tracking\WeatherApiTracker'
-                $normalizer: '@App\Weather\Meteosource\MeteosourceNormalizer'
-                $realCallsEnabled: '%env(bool:default:weather_real_calls_enabled:METEO_REAL_WEATHER_ENABLED)%'
-                $cache: '@weather.persistent_cache'
-                $useDefaultCityCoordinates: true
-        weather.persistent_cache:
-            class: Symfony\Component\Cache\Adapter\FilesystemAdapter
-            arguments: ['meteosource', 0, '/var/cache/meteo-weather']
-        App\Weather\Tracking\WeatherApiTracker:
-            arguments:
-                $lockFactory: '@weather.tracking.lock_factory'
-                $cache: '@weather.persistent_cache'
-        App\Service\GeocodingService:
-            arguments:
-                $client: '@App\Weather\OfflineHttpClient'
-
-when@local:
-    services:
-        App\Weather\WeatherProviderInterface: '@App\Weather\SimulatedWeatherProvider'
-        Symfony\Contracts\HttpClient\HttpClientInterface: '@App\Weather\OfflineHttpClient'
-        http_client: '@App\Weather\OfflineHttpClient'
+            $useDefaultCityCoordinates: true
+            $geocodingService: '@App\Service\GeocodingService'
+    App\Service\GeocodingService:
+        arguments:
+            $cache: '@weather.persistent_cache'
+            $lockFactory: '@weather.tracking.lock_factory'
+            $baseUrl: '%env(default:nominatim_base_url:NOMINATIM_BASE_URL)%'
+    App\Service\WeatherRetrievalService:
+        arguments:
+            $reverseGeocodingEnabled: false
+            $autoLoadSections: true
 
 when@test:
     services:
-        App\Weather\WeatherProviderInterface: '@App\Weather\SimulatedWeatherProvider'
-        Symfony\Contracts\HttpClient\HttpClientInterface: '@App\Weather\OfflineHttpClient'
-        http_client: '@App\Weather\OfflineHttpClient'
-
-when@dev:
-    services:
-        App\Weather\WeatherProviderInterface: '@App\Weather\SimulatedWeatherProvider'
-        Symfony\Contracts\HttpClient\HttpClientInterface: '@App\Weather\OfflineHttpClient'
-        http_client: '@App\Weather\OfflineHttpClient'
+        test.weather_api:
+            alias: App\Service\WeatherApiService
+            public: true
+        App\Tests\Support\SimulatedWeatherProvider: ~
+        App\Tests\Support\OfflineHttpClient: ~
+        App\Weather\WeatherProviderInterface:
+            alias: App\Tests\Support\SimulatedWeatherProvider
+            public: true
+        Symfony\Contracts\HttpClient\HttpClientInterface: '@App\Tests\Support\OfflineHttpClient'
+        http_client: '@App\Tests\Support\OfflineHttpClient'

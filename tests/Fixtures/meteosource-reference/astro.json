@@ -1,0 +1,490 @@
+{
+  "lat": "37.81021N",
+  "lon": "122.42282W",
+  "elevation": 0,
+  "timezone": "America/Los_Angeles",
+  "astro": {
+    "data": [
+      {
+        "day": "2022-02-17",
+        "sun": {
+          "rise": "2022-02-17T06:56:42",
+          "set": "2022-02-17T17:51:40",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "full_moon",
+          "rise": "2022-02-17T19:04:59",
+          "set": "2022-02-17T07:52:33",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-18",
+        "sun": {
+          "rise": "2022-02-18T06:55:28",
+          "set": "2022-02-18T17:52:44",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "full_moon",
+          "rise": "2022-02-18T20:09:36",
+          "set": "2022-02-18T08:19:34",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-19",
+        "sun": {
+          "rise": "2022-02-19T06:54:13",
+          "set": "2022-02-19T17:53:47",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "full_moon",
+          "rise": "2022-02-19T21:14:53",
+          "set": "2022-02-19T08:45:30",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-20",
+        "sun": {
+          "rise": "2022-02-20T06:52:58",
+          "set": "2022-02-20T17:54:50",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "full_moon",
+          "rise": "2022-02-20T22:21:34",
+          "set": "2022-02-20T09:11:43",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-21",
+        "sun": {
+          "rise": "2022-02-21T06:51:41",
+          "set": "2022-02-21T17:55:53",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "full_moon",
+          "rise": "2022-02-21T23:30:21",
+          "set": "2022-02-21T09:39:41",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-22",
+        "sun": {
+          "rise": "2022-02-22T06:50:24",
+          "set": "2022-02-22T17:56:55",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "full_moon",
+          "rise": null,
+          "set": "2022-02-22T10:11:07",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-23",
+        "sun": {
+          "rise": "2022-02-23T06:49:05",
+          "set": "2022-02-23T17:57:58",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "full_moon",
+          "rise": "2022-02-23T00:41:21",
+          "set": "2022-02-23T10:48:05",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-24",
+        "sun": {
+          "rise": "2022-02-24T06:47:46",
+          "set": "2022-02-24T17:58:59",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "last_quarter",
+          "rise": "2022-02-24T01:53:26",
+          "set": "2022-02-24T11:32:45",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-25",
+        "sun": {
+          "rise": "2022-02-25T06:46:26",
+          "set": "2022-02-25T18:00:01",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "last_quarter",
+          "rise": "2022-02-25T03:03:49",
+          "set": "2022-02-25T12:26:52",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-26",
+        "sun": {
+          "rise": "2022-02-26T06:45:05",
+          "set": "2022-02-26T18:01:02",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "last_quarter",
+          "rise": "2022-02-26T04:08:40",
+          "set": "2022-02-26T13:30:25",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-27",
+        "sun": {
+          "rise": "2022-02-27T06:43:43",
+          "set": "2022-02-27T18:02:03",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "last_quarter",
+          "rise": "2022-02-27T05:04:56",
+          "set": "2022-02-27T14:40:53",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-02-28",
+        "sun": {
+          "rise": "2022-02-28T06:42:21",
+          "set": "2022-02-28T18:03:04",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "last_quarter",
+          "rise": "2022-02-28T05:51:48",
+          "set": "2022-02-28T15:54:12",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-01",
+        "sun": {
+          "rise": "2022-03-01T06:40:58",
+          "set": "2022-03-01T18:04:04",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "last_quarter",
+          "rise": "2022-03-01T06:30:29",
+          "set": "2022-03-01T17:06:49",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-02",
+        "sun": {
+          "rise": "2022-03-02T06:39:34",
+          "set": "2022-03-02T18:05:04",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "last_quarter",
+          "rise": "2022-03-02T07:03:01",
+          "set": "2022-03-02T18:16:51",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-03",
+        "sun": {
+          "rise": "2022-03-03T06:38:09",
+          "set": "2022-03-03T18:06:04",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "new_moon",
+          "rise": "2022-03-03T07:31:28",
+          "set": "2022-03-03T19:23:58",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-04",
+        "sun": {
+          "rise": "2022-03-04T06:36:44",
+          "set": "2022-03-04T18:07:03",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "new_moon",
+          "rise": "2022-03-04T07:57:35",
+          "set": "2022-03-04T20:28:40",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-05",
+        "sun": {
+          "rise": "2022-03-05T06:35:18",
+          "set": "2022-03-05T18:08:02",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "new_moon",
+          "rise": "2022-03-05T08:22:50",
+          "set": "2022-03-05T21:31:45",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-06",
+        "sun": {
+          "rise": "2022-03-06T06:33:52",
+          "set": "2022-03-06T18:09:01",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "new_moon",
+          "rise": "2022-03-06T08:48:33",
+          "set": "2022-03-06T22:33:55",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-07",
+        "sun": {
+          "rise": "2022-03-07T06:32:25",
+          "set": "2022-03-07T18:10:00",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "new_moon",
+          "rise": "2022-03-07T09:16:00",
+          "set": "2022-03-07T23:35:29",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-08",
+        "sun": {
+          "rise": "2022-03-08T06:30:58",
+          "set": "2022-03-08T18:10:58",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "new_moon",
+          "rise": "2022-03-08T09:46:29",
+          "set": null,
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-09",
+        "sun": {
+          "rise": "2022-03-09T06:29:30",
+          "set": "2022-03-09T18:11:56",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "new_moon",
+          "rise": "2022-03-09T10:21:18",
+          "set": "2022-03-09T00:36:12",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-10",
+        "sun": {
+          "rise": "2022-03-10T06:28:02",
+          "set": "2022-03-10T18:12:54",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "first_quarter",
+          "rise": "2022-03-10T11:01:39",
+          "set": "2022-03-10T01:35:12",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-11",
+        "sun": {
+          "rise": "2022-03-11T06:26:33",
+          "set": "2022-03-11T18:13:51",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "first_quarter",
+          "rise": "2022-03-11T11:48:19",
+          "set": "2022-03-11T02:31:02",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-12",
+        "sun": {
+          "rise": "2022-03-12T06:25:04",
+          "set": "2022-03-12T18:14:49",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "first_quarter",
+          "rise": "2022-03-12T12:41:16",
+          "set": "2022-03-12T03:22:15",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-13",
+        "sun": {
+          "rise": "2022-03-13T07:23:34",
+          "set": "2022-03-13T19:15:45",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "first_quarter",
+          "rise": "2022-03-13T14:39:32",
+          "set": "2022-03-13T05:07:51",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-14",
+        "sun": {
+          "rise": "2022-03-14T07:22:04",
+          "set": "2022-03-14T19:16:42",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "first_quarter",
+          "rise": "2022-03-14T15:41:30",
+          "set": "2022-03-14T05:47:41",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-15",
+        "sun": {
+          "rise": "2022-03-15T07:20:34",
+          "set": "2022-03-15T19:17:39",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "first_quarter",
+          "rise": "2022-03-15T16:45:33",
+          "set": "2022-03-15T06:22:22",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-16",
+        "sun": {
+          "rise": "2022-03-16T07:19:04",
+          "set": "2022-03-16T19:18:35",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "first_quarter",
+          "rise": "2022-03-16T17:50:35",
+          "set": "2022-03-16T06:53:03",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-17",
+        "sun": {
+          "rise": "2022-03-17T07:17:33",
+          "set": "2022-03-17T19:19:31",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "first_quarter",
+          "rise": "2022-03-17T18:56:13",
+          "set": "2022-03-17T07:20:58",
+          "always_up": false,
+          "always_down": false
+        }
+      },
+      {
+        "day": "2022-03-18",
+        "sun": {
+          "rise": "2022-03-18T07:16:03",
+          "set": "2022-03-18T19:20:27",
+          "always_up": false,
+          "always_down": false
+        },
+        "moon": {
+          "phase": "full_moon",
+          "rise": "2022-03-18T20:02:39",
+          "set": "2022-03-18T07:47:26",
+          "always_up": false,
+          "always_down": false
+        }
+      }
+    ]
+  }
+}

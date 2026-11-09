@@ -16,20 +16,29 @@ use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 final class WeatherApiServiceTest extends TestCase
 {
     private const HOST = 'https://ai-weather-by-meteosource.p.rapidapi.com';
-    private const FIND_PLACE = self::HOST.'/find_places?text=Nancy&language=fr';
-    private const DAILY = self::HOST.'/daily?place_id=synthetic-place&language=fr&units=metric';
-    private const PLACES = '[{"place_id":"synthetic-place"}]';
 
-    public function testInvalidPlaceJsonStopsBeforeFetchingForecast(): void
+    private const DAILY = self::HOST.'/daily?lat=1&lon=2&language=fr&units=metric';
+
+    public function testInvalidNominatimJsonStopsBeforeFetchingForecast(): void
+    {
+        $calls = 0;
+        $client = $this->scriptedClient([], $calls);
+        $nominatim = new MockHttpClient(new MockResponse('{invalid-json'));
+        $service = new WeatherApiService($client, new ArrayAdapter(), geocodingService: new \App\Service\GeocodingService($nominatim));
+        $this->expectException(DecodingExceptionInterface::class);
+        try { $service->getWeatherData('Nancy'); }
+        finally { self::assertSame(0, $calls); self::assertSame(1, $nominatim->getRequestsCount()); }
+    }
+
+    public function testInvalidForecastJsonRaisesDecodingError(): void
     {
         $calls = 0;
         $client = $this->scriptedClient([
-            [self::FIND_PLACE, '{invalid-json', 200],
+            [self::DAILY, '{invalid-json', 200],
         ], $calls);
-        $service = new WeatherApiService($client, new ArrayAdapter());
+        $service = new WeatherApiService($client, new ArrayAdapter(), geocodingService: new \App\Tests\Support\FixtureCityResolver());
 
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('Aucun emplacement trouvé pour cette ville');
+        $this->expectException(DecodingExceptionInterface::class);
 
         try {
             $service->getWeatherData('Nancy');
@@ -38,36 +47,16 @@ final class WeatherApiServiceTest extends TestCase
         }
     }
 
-    public function testInvalidForecastJsonRaisesDecodingError(): void
-    {
-        $calls = 0;
-        $client = $this->scriptedClient([
-            [self::FIND_PLACE, self::PLACES, 200],
-            [self::DAILY, '{invalid-json', 200],
-        ], $calls);
-        $service = new WeatherApiService($client, new ArrayAdapter());
-
-        $this->expectException(DecodingExceptionInterface::class);
-
-        try {
-            $service->getWeatherData('Nancy');
-        } finally {
-            self::assertSame(2, $calls);
-        }
-    }
-
     #[DataProvider('providerHttpFailures')]
     public function testProviderHttpFailureIsObservable(int $status, bool $duringLookup): void
     {
         $calls = 0;
-        $steps = $duringLookup
-            ? [[self::FIND_PLACE, '{"error":"synthetic failure"}', $status]]
-            : [
-                [self::FIND_PLACE, self::PLACES, 200],
-                [self::DAILY, '{"error":"synthetic failure"}', $status],
-            ];
+        $steps = $duringLookup ? [] : [[self::DAILY, '{"error":"synthetic failure"}', $status]];
         $client = $this->scriptedClient($steps, $calls);
-        $service = new WeatherApiService($client, new ArrayAdapter());
+        $resolver = $duringLookup
+            ? new \App\Service\GeocodingService(new MockHttpClient(new MockResponse('{}', ['http_code' => $status])))
+            : new \App\Tests\Support\FixtureCityResolver();
+        $service = new WeatherApiService($client, new ArrayAdapter(), geocodingService: $resolver);
 
         try {
             $service->getWeatherData('Nancy');
@@ -93,7 +82,7 @@ final class WeatherApiServiceTest extends TestCase
     {
         $calls = 0;
         $client = $this->scriptedClient([], $calls);
-        $service = new WeatherApiService($client, new ArrayAdapter());
+        $service = new WeatherApiService($client, new ArrayAdapter(), geocodingService: new \App\Tests\Support\FixtureCityResolver());
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('Coordonnées manquantes');
@@ -121,14 +110,13 @@ final class WeatherApiServiceTest extends TestCase
         ]]];
         $calls = 0;
         $client = $this->scriptedClient([
-            [self::FIND_PLACE, self::PLACES, 200],
             [self::DAILY, json_encode($forecast, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION), 200],
         ], $calls);
-        $service = new WeatherApiService($client, new ArrayAdapter());
+        $service = new WeatherApiService($client, new ArrayAdapter(), geocodingService: new \App\Tests\Support\FixtureCityResolver());
 
         self::assertSame($forecast, $service->getWeatherData('Nancy'));
         self::assertSame($forecast, $service->getWeatherData('Nancy'));
-        self::assertSame(2, $calls, 'A repeated lookup must not consume additional provider requests.');
+        self::assertSame(1, $calls, 'A repeated lookup must not consume additional provider requests.');
     }
 
     /** @param list<array{string, string, int}> $steps */

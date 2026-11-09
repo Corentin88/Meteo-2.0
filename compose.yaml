@@ -17,10 +17,11 @@ services:
       APP_SECRET: "${APP_SECRET:?Use the example env file for static validation, then a private local value before running}"
       DATABASE_URL: "${DATABASE_URL:?Provide an example URL for validation; meteo_v2 is not created here}"
       RAPIDAPI_KEY: "${RAPIDAPI_KEY:-}"
+      METEO_REAL_WEATHER_ENABLED: "${METEO_REAL_WEATHER_ENABLED:-0}"
       USERAGENT: "${USERAGENT:-MeteoV2-LOCAL-EXAMPLE-REPLACE-BEFORE-USE}"
       LOCK_DSN: flock
       CORS_ALLOW_ORIGIN: "${CORS_ALLOW_ORIGIN:-^https?://localhost:8085$}"
-      # Reserved for the later cache refactor; current business code does not use it.
+      # Cache météo persistant, indépendant du cache compilé Symfony.
       WEATHER_CACHE_DIR: /var/cache/meteo-weather
     volumes:
       - type: bind

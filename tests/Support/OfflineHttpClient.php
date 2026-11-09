@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Weather;
+namespace App\Tests\Support;
 
 use Symfony\Component\HttpClient\MockHttpClient;
 

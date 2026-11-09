@@ -6,7 +6,7 @@ namespace App\Tests\Unit;
 
 use App\Service\WeatherApiService;
 use App\Tests\Support\InMemoryTrackingStore;
-use App\Weather\SimulatedWeatherProvider;
+use App\Tests\Support\SimulatedWeatherProvider;
 use App\Weather\Tracking\WeatherApiTracker;
 use App\Weather\Tracking\WeatherTrackingException;
 use App\Weather\Tracking\WeatherTrackingStore;
@@ -40,16 +40,32 @@ final class WeatherApiTrackingTest extends TestCase
     public function testEveryPhysicalCallIsReservedBeforeHttpAndCacheHitsConsumeNothing(): void
     {
         $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
-            self::assertCount(str_contains($url, 'find_places') ? 1 : 2, $this->store->attempts);
+            self::assertCount(1, $this->store->attempts);
             self::assertSame(0, $options['max_redirects']);
-            return new MockResponse(str_contains($url, 'find_places') ? '[{"place_id":"synthetic"}]' : '{"daily":{"data":[{"day":"2026-11-08"}]}}');
+            return new MockResponse('{"daily":{"data":[{"day":"2026-11-08"}]}}');
         });
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         self::assertSame($api->getWeatherData('Nancy'), $api->getWeatherData('Nancy'));
-        self::assertSame(2, $http->getRequestsCount());
-        self::assertSame(['find_places', 'daily'], array_column($this->store->attempts, 'endpoint'));
-        self::assertSame(['succeeded', 'succeeded'], array_column($this->store->attempts, 'status'));
+        self::assertSame(1, $http->getRequestsCount());
+        self::assertSame(['daily'], array_column($this->store->attempts, 'endpoint'));
+        self::assertSame(['succeeded'], array_column($this->store->attempts, 'status'));
         self::assertSame(['succeeded'], array_column($this->store->refreshes, 'status'));
+    }
+
+    public function testCityCachesAreIndependentAndFavoritesCanReplayWithoutNewCalls(): void
+    {
+        $http = new MockHttpClient([
+            new MockResponse('{"daily":{"data":[{"day":"2026-11-09","temperature":10}]}}'),
+            new MockResponse('{"daily":{"data":[{"day":"2026-11-09","temperature":15}]}}'),
+        ]);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
+        $epinal = $api->getWeatherData('Épinal');
+        $lyon = $api->getWeatherData('Lyon');
+        self::assertNotSame($epinal, $lyon);
+        self::assertSame($epinal, $api->getWeatherData('épinal'));
+        self::assertSame($lyon, $api->getWeatherData('Lyon'));
+        self::assertSame(2, $http->getRequestsCount());
+        self::assertCount(2, $this->store->attempts);
     }
 
     public function testExpiredForecastFallsBackToLastSuccessWithoutChangingAcquisitionDate(): void
@@ -58,7 +74,7 @@ final class WeatherApiTrackingTest extends TestCase
             new MockResponse('{"daily":{"data":[{"day":"2026-11-09"}]},"fetchedAt":"2026-11-09T00:00:00Z"}'),
             new MockResponse('{}', ['http_code' => 503]),
         ]);
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         $first = $api->getWeatherCoord(0.0, 0.0);
         $this->cache->delete('weather_coords_0_0');
         $fallback = $api->getWeatherCoord(0.0, 0.0);
@@ -71,7 +87,7 @@ final class WeatherApiTrackingTest extends TestCase
     public function testExpiredForecastRemainsAvailableWhenQuotaLedgerFails(): void
     {
         $http = new MockHttpClient(new MockResponse('{"daily":{"data":[{"day":"2026-11-09"}]}}'));
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         $api->getWeatherCoord(0.0, 0.0);
         $this->cache->delete('weather_coords_0_0');
         $this->store->unavailable = true;
@@ -86,10 +102,10 @@ final class WeatherApiTrackingTest extends TestCase
         $cache = new FilesystemAdapter($namespace, 0, $directory);
         $http = new MockHttpClient(new MockResponse('{"daily":{"data":[{"day":"2026-11-09"}]}}'));
         try {
-            $expected = (new WeatherApiService($http, $cache))->getWeatherCoord(0.0, 0.0);
+            $expected = (new WeatherApiService($http, $cache, geocodingService: new \App\Tests\Support\FixtureCityResolver()))->getWeatherCoord(0.0, 0.0);
             $restartedCache = new FilesystemAdapter($namespace, 0, $directory);
             $offline = new MockHttpClient([]);
-            self::assertSame($expected, (new WeatherApiService($offline, $restartedCache))->getWeatherCoord(0.0, 0.0));
+            self::assertSame($expected, (new WeatherApiService($offline, $restartedCache, geocodingService: new \App\Tests\Support\FixtureCityResolver()))->getWeatherCoord(0.0, 0.0));
             self::assertSame(0, $offline->getRequestsCount());
             $metadata = $restartedCache->getItem('weather_coords_0_0')->getMetadata();
             self::assertGreaterThan(time() + 3600, $metadata['expiry']);
@@ -98,20 +114,15 @@ final class WeatherApiTrackingTest extends TestCase
         }
     }
 
-    public function testQuotaExhaustionBetweenLookupAndForecastStopsTheSecondCall(): void
+    public function testQuotaExhaustionBetweenDailyAndHourlyStopsTheSecondCall(): void
     {
         $this->store->limit = 1;
-        $http = new MockHttpClient(new MockResponse('[{"place_id":"synthetic"}]'));
-        try {
-            (new WeatherApiService($http, $this->cache, $this->tracker))->getWeatherData('Nancy');
-            self::fail('The second reservation must fail.');
-        } catch (WeatherTrackingException $error) {
-            self::assertSame('quota_exhausted', $error->reason);
-            self::assertSame(429, $error->httpStatus);
-        }
-        self::assertSame(1, $http->getRequestsCount());
-        self::assertCount(1, $this->store->attempts);
-        self::assertSame(['failed'], array_column($this->store->refreshes, 'status'));
+        $http = new MockHttpClient(new MockResponse('{"daily":{"data":[{"day":"2026-11-09"}]}}'));
+        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api->getWeatherCoord(1.0, 2.0);
+        $this->expectExceptionMessage('quota_exhausted');
+        try { $api->getSection(\App\Weather\Meteosource\WeatherEndpoint::Hourly, 1.0, 2.0); }
+        finally { self::assertSame(1, $http->getRequestsCount()); self::assertCount(1, $this->store->attempts); }
     }
 
     /** @return iterable<string, array{int}> */
@@ -129,7 +140,7 @@ final class WeatherApiTrackingTest extends TestCase
     {
         $http = new MockHttpClient(new MockResponse('{"error":"synthetic"}', ['http_code' => $status, 'response_headers' => ['retry-after: 60']]));
         try {
-            (new WeatherApiService($http, $this->cache, $this->tracker))->getWeatherCoord(0.0, 0.0);
+            (new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver()))->getWeatherCoord(0.0, 0.0);
             self::fail('Expected an HTTP error.');
         } catch (HttpExceptionInterface $error) {
             self::assertSame($status, $error->getResponse()->getStatusCode());
@@ -148,7 +159,7 @@ final class WeatherApiTrackingTest extends TestCase
         });
         $this->expectException(TransportException::class);
         try {
-            (new WeatherApiService($http, $this->cache, $this->tracker))->getWeatherCoord(0.0, 0.0);
+            (new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver()))->getWeatherCoord(0.0, 0.0);
         } finally {
             self::assertCount(1, $this->store->attempts);
             self::assertSame('transport_error', $this->store->attempts[0]['error_code']);
@@ -168,7 +179,7 @@ final class WeatherApiTrackingTest extends TestCase
     public function testRetryAfterPreventsAnotherPhysicalAttempt(?string $retryAfter): void
     {
         $http = new MockHttpClient(new MockResponse('{}', ['http_code' => 429, 'response_headers' => $retryAfter === null ? [] : ['retry-after: '.$retryAfter]]));
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         try {
             $api->getWeatherCoord(0.0, 0.0);
         } catch (HttpExceptionInterface) {
@@ -187,7 +198,7 @@ final class WeatherApiTrackingTest extends TestCase
         $http = new MockHttpClient(new MockResponse('{invalid'));
         $this->expectException(\Exception::class);
         try {
-            (new WeatherApiService($http, $this->cache, $this->tracker))->getWeatherData('Nancy');
+            (new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver()))->getWeatherData('Nancy');
         } finally {
             self::assertSame('invalid_json', $this->store->attempts[0]['error_code']);
         }
@@ -196,7 +207,7 @@ final class WeatherApiTrackingTest extends TestCase
     public function testIdempotencyReplaysWithoutHttpEvenAfterForecastCacheEviction(): void
     {
         $http = new MockHttpClient(new MockResponse('{"daily":{"data":[{"day":"2026-11-08"}]}}'));
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         $result = $api->getWeatherCoord(0.0, 0.0, 'operation-1', 'scheduler');
         $this->cache->delete('weather_coords_0_0');
         self::assertSame($result, $api->getWeatherCoord(0.0, 0.0, 'operation-1', 'scheduler'));
@@ -207,7 +218,7 @@ final class WeatherApiTrackingTest extends TestCase
     public function testIdempotencyKeyCannotBeReusedForAnotherLocation(): void
     {
         $http = new MockHttpClient(new MockResponse('{"daily":[]}'));
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         $api->getWeatherCoord(0.0, 0.0, 'operation-1');
         $this->expectExceptionMessage('idempotency_conflict');
         try {
@@ -220,7 +231,7 @@ final class WeatherApiTrackingTest extends TestCase
     public function testFailedIdempotentOperationIsNotRetried(): void
     {
         $http = new MockHttpClient(new MockResponse('{}', ['http_code' => 503]));
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         try {
             $api->getWeatherCoord(0.0, 0.0, 'operation-1');
         } catch (HttpExceptionInterface) {
@@ -236,7 +247,7 @@ final class WeatherApiTrackingTest extends TestCase
     public function testMissingReplayResultCannotTriggerAnotherProviderCall(): void
     {
         $http = new MockHttpClient(new MockResponse('{"daily":[]}'));
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         $api->getWeatherCoord(0.0, 0.0, 'operation-1');
         $this->cache->clear();
         $this->expectExceptionMessage('refresh_result_unavailable');
@@ -254,7 +265,7 @@ final class WeatherApiTrackingTest extends TestCase
         $http = new MockHttpClient([]);
         $this->expectExceptionMessage('refresh_in_progress');
         try {
-            (new WeatherApiService($http, $this->cache, $this->tracker))->getWeatherCoord(0.0, 0.0);
+            (new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver()))->getWeatherCoord(0.0, 0.0);
         } finally {
             self::assertSame(0, $http->getRequestsCount());
             self::assertCount(0, $this->store->refreshes);
@@ -265,7 +276,7 @@ final class WeatherApiTrackingTest extends TestCase
     public function testCacheStillWorksWhenLedgerIsUnavailableButMissFailsClosed(): void
     {
         $http = new MockHttpClient(new MockResponse('{"daily":[]}'));
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         $expected = $api->getWeatherCoord(0.0, 0.0);
         $this->store->unavailable = true;
         self::assertSame($expected, $api->getWeatherCoord(0.0, 0.0));
@@ -289,7 +300,7 @@ final class WeatherApiTrackingTest extends TestCase
     public function testSameIdempotencyKeyIsScopedToItsRequester(): void
     {
         $http = new MockHttpClient(new MockResponse('{"daily":[]}'));
-        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver());
         $api->getWeatherCoord(0.0, 0.0, 'operation-1', 'scheduler-a');
         $api->getWeatherCoord(0.0, 0.0, 'operation-1', 'scheduler-b');
         self::assertCount(2, $this->store->refreshes);
@@ -324,7 +335,7 @@ final class WeatherApiTrackingTest extends TestCase
         $http = new MockHttpClient([]);
         $this->expectExceptionMessage('Synthetic database outage');
         try {
-            (new WeatherApiService($http, $this->cache, $tracker))->getWeatherCoord(0.0, 0.0);
+            (new WeatherApiService($http, $this->cache, $tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver()))->getWeatherCoord(0.0, 0.0);
         } finally {
             self::assertSame(0, $http->getRequestsCount());
         }
@@ -341,7 +352,7 @@ final class WeatherApiTrackingTest extends TestCase
         $http = new MockHttpClient(new MockResponse('[{"place_id":"synthetic"}]'));
         $this->expectExceptionMessage('Synthetic write failure');
         try {
-            (new WeatherApiService($http, $this->cache, $tracker))->getWeatherData('Nancy');
+            (new WeatherApiService($http, $this->cache, $tracker, geocodingService: new \App\Tests\Support\FixtureCityResolver()))->getWeatherData('Nancy');
         } finally {
             self::assertSame(1, $http->getRequestsCount());
         }

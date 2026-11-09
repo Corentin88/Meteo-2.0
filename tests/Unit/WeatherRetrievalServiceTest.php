@@ -19,21 +19,20 @@ final class WeatherRetrievalServiceTest extends TestCase
     {
         $days = [['day' => '2026-11-08', 'temperature' => 0]];
         $http = new MockHttpClient([
-            new MockResponse('[{"place_id":"synthetic-place"}]'),
             new MockResponse(json_encode(['daily' => ['data' => $days]], JSON_THROW_ON_ERROR)),
         ]);
         $geocodingHttp = new MockHttpClient(static function (): never {
             self::fail('Une recherche par ville ne doit pas appeler le géocodage.');
         });
         $service = new WeatherRetrievalService(
-            new WeatherApiService($http, new ArrayAdapter()),
+            new WeatherApiService($http, new ArrayAdapter(), geocodingService: new \App\Tests\Support\FixtureCityResolver()),
             new GeocodingService($geocodingHttp),
             new NullLogger(),
         );
 
         self::assertSame(['data' => $days, 'city' => "L'Isle"], $service->getWeatherByCity("L'Isle"));
         self::assertSame(['data' => $days, 'city' => "L'Isle"], $service->getWeatherByCity("L'Isle"));
-        self::assertSame(2, $http->getRequestsCount());
+        self::assertSame(1, $http->getRequestsCount());
     }
 
     public function testCoordinatesPreserveForecastAndCityWithoutSql(): void
@@ -42,7 +41,7 @@ final class WeatherRetrievalServiceTest extends TestCase
         $http = new MockHttpClient(new MockResponse(json_encode($forecast, JSON_THROW_ON_ERROR)));
         $geocodingHttp = new MockHttpClient(new MockResponse('{"address":{"city":"Synthetic city"}}'));
         $service = new WeatherRetrievalService(
-            new WeatherApiService($http, new ArrayAdapter()),
+            new WeatherApiService($http, new ArrayAdapter(), geocodingService: new \App\Tests\Support\FixtureCityResolver()),
             new GeocodingService($geocodingHttp),
             new NullLogger(),
         );
@@ -55,11 +54,10 @@ final class WeatherRetrievalServiceTest extends TestCase
     public function testEmptyCityForecastRemainsAnError(): void
     {
         $http = new MockHttpClient([
-            new MockResponse('[{"place_id":"synthetic-place"}]'),
             new MockResponse('{"daily":{"data":[]}}'),
         ]);
         $service = new WeatherRetrievalService(
-            new WeatherApiService($http, new ArrayAdapter()),
+            new WeatherApiService($http, new ArrayAdapter(), geocodingService: new \App\Tests\Support\FixtureCityResolver()),
             new GeocodingService(new MockHttpClient([])),
             new NullLogger(),
         );
