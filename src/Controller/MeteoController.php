@@ -88,15 +88,18 @@ class MeteoController extends AbstractController
             // Préparation des données pour le template
             $templateData = $this->weatherFormattingService->prepareTemplateData($todayWeather, $dailyData);
             $templateData['ville'] = $result['city'];
+            $templateData['stale'] = $result['stale'] ?? false;
+            $templateData['fetchedAt'] = $result['fetchedAt'] ?? null;
 
             return $this->render('meteo/index.html.twig', $templateData, $response);
         } catch (\InvalidArgumentException $e) {
             $this->addFlash('error', $e->getMessage());
             return $this->redirectToRoute('meteo', ['ville' => 'Nancy']);
         } catch (\Exception $e) {
-            $this->logger->error('Erreur météo : ' . $e->getMessage());
-            $this->addFlash('error', 'Erreur lors de la récupération des données météo');
-            return $this->redirectToRoute('meteo', ['ville' => 'Nancy']);
+            $this->logger->error('Source météo indisponible.', ['exception_type' => $e::class]);
+            $status = $e instanceof \App\Weather\Tracking\WeatherTrackingException ? $e->httpStatus : 503;
+
+            return $this->render('meteo/unavailable.html.twig', [], new Response('', $status));
         }
     }
 }

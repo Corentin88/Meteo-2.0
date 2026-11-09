@@ -110,6 +110,29 @@ UI :
     - `x-rapidapi-host: ai-weather-by-meteosource.p.rapidapi.com`
     - `x-rapidapi-key: <RAPIDAPI_KEY>`
 
+Le fournisseur actif hors développement est `MeteosourceRapidApiProvider`, via
+`WeatherProviderInterface`. Il conserve les endpoints RapidAPI existants
+`find_places` / `daily` et réutilise le transport, les quotas, l'idempotence et le
+cache Symfony. Les environnements `dev`, `local` et `test` utilisent le fournisseur
+simulé et un client HTTP hors ligne. Les appels authentifiés sont désactivés par
+défaut : `METEO_REAL_WEATHER_ENABLED=1` ne doit être défini qu'après accord pour
+consommer l'API, avec une clé et une période de quota valides.
+
+Les réponses quotidiennes sont validées avant mise en cache et avant succès du
+suivi : dates locales valides, fuseau, unités `metric`, types et plages des valeurs.
+Les données journalières plates ou sous `all_day` sont adaptées au template ; le
+vent est converti de m/s en km/h, les pourcentages restent sur 0–100, les mesures
+manquantes restent nulles. Les alertes non interrogées restent indisponibles. Les
+entrées normalisées utilisent un nouveau préfixe de cache pour éviter les anciennes
+données brutes. Une panne du géocodage ne supprime pas une prévision GPS disponible.
+
+Les fixtures PHPUnit sont synthétiques. La
+[documentation publique Meteosource](https://www.meteosource.com/documentation)
+décrit également son API directe ; elle ne prouve pas les droits de l'abonnement
+RapidAPI utilisé ici. La couverture réelle et le contrat exact restent à confirmer
+par une réponse authentifiée autorisée ; aucune requête réelle n'est nécessaire
+pour exécuter les tests.
+
 ---
 
 ## Architecture du projet
@@ -154,13 +177,15 @@ ne sont pas automatiquement repris et les redirections sont désactivées.
 Un HTTP 429 conserve son erreur d'origine et son `Retry-After` impose une pause
 dans le cache Symfony (60 secondes par défaut si l'en-tête est absent ou invalide).
 
-Avant tout appel réel, un administrateur doit configurer exactement une période
-active dans `weather_quota_period` avec `provider = meteosource`, un `budget_key`
-opaque et les limites réelles du contrat. Le budget sélectionné est
-`METEO_RAPIDAPI_BUDGET_KEY`, ou `rapidapi-main` par défaut. Aucune période ni limite
-n'est créée automatiquement. Les bornes UTC sont inclusives au début et exclusives
-à la fin. Période absente, chevauchante, épuisée ou registre indisponible : aucun
-nouvel appel fournisseur. Le cache de prévisions déjà rempli reste consultable.
+Le mode `real` partage le budget fixe `rapidapi-main` entre tous les visiteurs et
+endpoints : plafond de 90 requêtes par mois civil UTC et 20 réservations sur les
+60 dernières secondes. Une borne supplémentaire de 90 tentatives sur 31 jours
+glissants inclut les anciens essais, même sur d'autres clés de budget, et protège
+une période de facturation décalée. La période mensuelle est créée au premier besoin, sans
+remise à zéro des compteurs existants. Les recherches de lieu consomment aussi
+ce budget ; elles sont mises en cache 30 jours. Nancy utilise ses coordonnées
+connues pour éviter cette recherche. Période chevauchante, épuisée ou registre
+indisponible : aucun nouvel appel fournisseur. Le cache reste consultable.
 
 Les méthodes météo acceptent une clé d'idempotence optionnelle et un identifiant
 de demandeur (par défaut `interactive`). La clé est hachée ; réutiliser la même
@@ -185,6 +210,48 @@ consommation RapidAPI. Aucun secret ni corps de prévision n'est écrit dans SQL
 - Par coordonnées : `weather_coords_{lat}_{lon}`
 
 Le cache réduit la charge et l’usage des quotas API.
+
+En mode réel, le cache Symfony est indépendant du cache de compilation et stocké
+sur le volume Docker `weather_cache` (`/var/cache/meteo-weather`). Les dernières
+prévisions réussies sont conservées 7 jours pour le repli après expiration des
+12 heures de fraîcheur. Leur date de récupération est préservée et un bandeau
+« données anciennes » est affiché ; après échec, une pause de 60 secondes évite
+les tentatives répétées. Les opérations avec clé d'idempotence gardent leurs erreurs.
+
+## Docker : simulation et fournisseur réel
+
+Les fichiers Compose sont indépendants (ne pas les superposer) :
+
+```bash
+docker compose --env-file .env.docker.local -f compose.local.yaml up -d --no-deps meteo-v2
+docker compose --env-file .env.docker.local -f compose.real.yaml up -d --no-deps meteo-v2
+```
+
+Le second sélectionne `APP_ENV=real`, sans debug, sur `http://localhost:8085`.
+La clé reste dans `.env.docker.local`, ignoré par Git, et dans l'environnement
+serveur. Ne pas afficher `docker compose config` sans `--quiet` ni inspecter les
+variables du conteneur. Aucun compte utilisateur n'est nécessaire.
+
+Les appels réels restent bloqués par défaut (`METEO_REAL_WEATHER_ENABLED=0`).
+Après accord explicite, le premier essai se lance une seule fois :
+
+```bash
+docker compose --env-file .env.docker.local -f compose.real.yaml exec -T -u www-data -e METEO_LIVE_ONE_REQUEST_APPROVED=yes meteo-v2 php bin/check-meteosource-live.php --run-approved
+```
+
+Il appelle uniquement les prévisions de Nancy, remplit le cache d'accueil et
+consomme le budget global. Un marqueur persistant interdit de relancer cet essai,
+même après erreur ; ni retry ni redirection HTTP. L'activation du renouvellement
+normal demande ensuite `METEO_REAL_WEATHER_ENABLED=1` dans le fichier privé et une
+recréation du seul service applicatif avec la commande du mode réel ci-dessus.
+La géolocalisation est déclenchée uniquement au clic ; le géocodage Nominatim
+reste hors ligne en mode réel. PHPUnit conserve les fixtures et le transport simulés.
+
+La réponse de l'essai diagnostique autorisé est conservée uniquement dans le
+volume runtime, avec permissions `0600`. `bin/replay-meteosource.php` affiche sa
+structure sans valeurs ; `--cache` permet de la retraiter sans aucun réseau en
+préservant sa date d'acquisition. `/daily` RapidAPI peut omettre le fuseau : il
+reste alors inconnu. Aucun essai réel supplémentaire n'est autorisé par ces outils.
 
 ---
 

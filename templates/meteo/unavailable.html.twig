@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block title %}Météo indisponible{% endblock %}
+{% block body %}
+    <main class="container" role="main">
+        <h1>Météo momentanément indisponible</h1>
+        <p>Les prévisions ne peuvent pas être récupérées et aucune donnée en cache n’est disponible. Veuillez réessayer plus tard.</p>
+        <p>Alertes météo indisponibles : cela ne confirme pas une absence de risque.</p>
+        <a href="{{ path('meteo') }}">Revenir à la météo</a>
+    </main>
+{% endblock %}

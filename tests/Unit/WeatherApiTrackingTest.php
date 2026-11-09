@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -49,6 +50,52 @@ final class WeatherApiTrackingTest extends TestCase
         self::assertSame(['find_places', 'daily'], array_column($this->store->attempts, 'endpoint'));
         self::assertSame(['succeeded', 'succeeded'], array_column($this->store->attempts, 'status'));
         self::assertSame(['succeeded'], array_column($this->store->refreshes, 'status'));
+    }
+
+    public function testExpiredForecastFallsBackToLastSuccessWithoutChangingAcquisitionDate(): void
+    {
+        $http = new MockHttpClient([
+            new MockResponse('{"daily":{"data":[{"day":"2026-11-09"}]},"fetchedAt":"2026-11-09T00:00:00Z"}'),
+            new MockResponse('{}', ['http_code' => 503]),
+        ]);
+        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $first = $api->getWeatherCoord(0.0, 0.0);
+        $this->cache->delete('weather_coords_0_0');
+        $fallback = $api->getWeatherCoord(0.0, 0.0);
+        self::assertTrue($fallback['stale']);
+        self::assertSame($first['fetchedAt'], $fallback['fetchedAt']);
+        self::assertSame($fallback, $api->getWeatherCoord(0.0, 0.0));
+        self::assertSame(2, $http->getRequestsCount());
+    }
+
+    public function testExpiredForecastRemainsAvailableWhenQuotaLedgerFails(): void
+    {
+        $http = new MockHttpClient(new MockResponse('{"daily":{"data":[{"day":"2026-11-09"}]}}'));
+        $api = new WeatherApiService($http, $this->cache, $this->tracker);
+        $api->getWeatherCoord(0.0, 0.0);
+        $this->cache->delete('weather_coords_0_0');
+        $this->store->unavailable = true;
+        self::assertTrue($api->getWeatherCoord(0.0, 0.0)['stale']);
+        self::assertSame(1, $http->getRequestsCount());
+    }
+
+    public function testForecastSurvivesAdapterRestartAndIsFreshForAtLeastAnHour(): void
+    {
+        $namespace = 'weather_test_'.bin2hex(random_bytes(8));
+        $directory = sys_get_temp_dir().'/'.$namespace;
+        $cache = new FilesystemAdapter($namespace, 0, $directory);
+        $http = new MockHttpClient(new MockResponse('{"daily":{"data":[{"day":"2026-11-09"}]}}'));
+        try {
+            $expected = (new WeatherApiService($http, $cache))->getWeatherCoord(0.0, 0.0);
+            $restartedCache = new FilesystemAdapter($namespace, 0, $directory);
+            $offline = new MockHttpClient([]);
+            self::assertSame($expected, (new WeatherApiService($offline, $restartedCache))->getWeatherCoord(0.0, 0.0));
+            self::assertSame(0, $offline->getRequestsCount());
+            $metadata = $restartedCache->getItem('weather_coords_0_0')->getMetadata();
+            self::assertGreaterThan(time() + 3600, $metadata['expiry']);
+        } finally {
+            $cache->clear();
+        }
     }
 
     public function testQuotaExhaustionBetweenLookupAndForecastStopsTheSecondCall(): void

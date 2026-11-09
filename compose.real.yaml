@@ -1,0 +1,49 @@
+name: meteo-v2
+
+services:
+  meteo-v2:
+    image: meteo-v2-php:local
+    pull_policy: never
+    ports:
+      - '127.0.0.1:8085:80'
+    environment:
+      APP_ENV: real
+      APP_DEBUG: '0'
+      APP_SECRET: '${APP_SECRET:?Private APP_SECRET required}'
+      DATABASE_URL: '${DATABASE_URL:?Dedicated meteo_v2 database required}'
+      RAPIDAPI_KEY: '${RAPIDAPI_KEY:?Private RapidAPI key required}'
+      METEO_REAL_WEATHER_ENABLED: '${METEO_REAL_WEATHER_ENABLED:-0}'
+      USERAGENT: MeteoV2
+      LOCK_DSN: flock
+      CORS_ALLOW_ORIGIN: '^http://localhost:8085$'
+    volumes:
+      - type: bind
+        source: .
+        target: /var/www/html
+        read_only: true
+      - composer_vendor:/var/www/html/vendor:ro
+      - symfony_runtime:/var/www/html/var
+      - weather_cache:/var/cache/meteo-weather
+    networks:
+      - local_browser
+      - database
+    extra_hosts:
+      - 'nominatim.openstreetmap.org:127.0.0.1'
+    restart: 'no'
+
+networks:
+  local_browser:
+    name: meteo-v2_local_browser
+    external: true
+  database:
+    name: sgbd_default
+    external: true
+
+volumes:
+  composer_vendor:
+    external: true
+    name: meteo-v2_composer_vendor
+  symfony_runtime:
+    external: true
+    name: meteo-v2_symfony_runtime
+  weather_cache:

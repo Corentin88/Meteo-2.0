@@ -5,6 +5,8 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     weather_budget_key: 'rapidapi-main'
+    weather_real_calls_enabled: false
+    weather_automatic_monthly_period: false
 
 services:
     # default configuration for services in *this* file
@@ -23,11 +25,12 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
-    App\Weather\WeatherProviderInterface: '@App\Service\WeatherRetrievalService'
+    App\Weather\WeatherProviderInterface: '@App\Weather\Meteosource\MeteosourceRapidApiProvider'
 
     App\Weather\Tracking\WeatherTrackingStore:
         arguments:
             $budgetKey: '%env(default:weather_budget_key:METEO_RAPIDAPI_BUDGET_KEY)%'
+            $automaticMonthlyPeriod: '%weather_automatic_monthly_period%'
 
     weather.tracking.flock_store:
         class: Symfony\Component\Lock\Store\FlockStore
@@ -45,8 +48,56 @@ services:
     App\Service\WeatherApiService:
         arguments:
             $tracker: '@App\Weather\Tracking\WeatherApiTracker'
+            $normalizer: '@App\Weather\Meteosource\MeteosourceNormalizer'
+            $realCallsEnabled: '%env(bool:default:weather_real_calls_enabled:METEO_REAL_WEATHER_ENABLED)%'
+            $cache: '@weather.persistent_cache'
+
+    weather.persistent_cache:
+        class: Symfony\Component\Cache\Adapter\FilesystemAdapter
+        arguments: ['meteosource', 0, '%kernel.project_dir%/var/weather-cache']
+
+when@real:
+    parameters:
+        weather_automatic_monthly_period: true
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+        App\Weather\Tracking\WeatherTrackingStore:
+            arguments:
+                $budgetKey: 'rapidapi-main'
+                $automaticMonthlyPeriod: true
+        App\Service\WeatherApiService:
+            arguments:
+                $tracker: '@App\Weather\Tracking\WeatherApiTracker'
+                $normalizer: '@App\Weather\Meteosource\MeteosourceNormalizer'
+                $realCallsEnabled: '%env(bool:default:weather_real_calls_enabled:METEO_REAL_WEATHER_ENABLED)%'
+                $cache: '@weather.persistent_cache'
+                $useDefaultCityCoordinates: true
+        weather.persistent_cache:
+            class: Symfony\Component\Cache\Adapter\FilesystemAdapter
+            arguments: ['meteosource', 0, '/var/cache/meteo-weather']
+        App\Weather\Tracking\WeatherApiTracker:
+            arguments:
+                $lockFactory: '@weather.tracking.lock_factory'
+                $cache: '@weather.persistent_cache'
+        App\Service\GeocodingService:
+            arguments:
+                $client: '@App\Weather\OfflineHttpClient'
 
 when@local:
+    services:
+        App\Weather\WeatherProviderInterface: '@App\Weather\SimulatedWeatherProvider'
+        Symfony\Contracts\HttpClient\HttpClientInterface: '@App\Weather\OfflineHttpClient'
+        http_client: '@App\Weather\OfflineHttpClient'
+
+when@test:
+    services:
+        App\Weather\WeatherProviderInterface: '@App\Weather\SimulatedWeatherProvider'
+        Symfony\Contracts\HttpClient\HttpClientInterface: '@App\Weather\OfflineHttpClient'
+        http_client: '@App\Weather\OfflineHttpClient'
+
+when@dev:
     services:
         App\Weather\WeatherProviderInterface: '@App\Weather\SimulatedWeatherProvider'
         Symfony\Contracts\HttpClient\HttpClientInterface: '@App\Weather\OfflineHttpClient'
