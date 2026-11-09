@@ -11,7 +11,9 @@ class WeatherRetrievalService implements \App\Weather\WeatherProviderInterface
     public function __construct(
         private WeatherApiService $weatherApiService,
         private GeocodingService $geocodingService,
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
+        private bool $reverseGeocodingEnabled = true,
+        private bool $autoLoadSections = false,
     ) {}
 
     /**
@@ -22,13 +24,14 @@ class WeatherRetrievalService implements \App\Weather\WeatherProviderInterface
         try {
             $dailyData = $this->weatherApiService->getWeatherCoord($lat, $lon, $idempotencyKey, $requester);
             try {
-                $city = $this->geocodingService->getCityFromCoords($lat, $lon) ?? 'Position actuelle';
+                $city = $this->reverseGeocodingEnabled ? ($this->geocodingService->getCityFromCoords($lat, $lon) ?? 'Position actuelle') : 'Position actuelle';
             } catch (\Exception) {
                 $this->logger->warning('Nom du lieu indisponible pour la météo GPS.');
                 $city = 'Position actuelle';
             }
             
-            return ['data' => $dailyData, 'city' => $city] + array_intersect_key($dailyData, array_flip(['stale', 'fetchedAt']));
+            if (isset($dailyData['source'])) { $dailyData['location'] ??= ['lat' => $lat, 'lon' => $lon, 'name' => $city]; }
+            return array_replace(['data' => $dailyData, 'city' => $city] + array_intersect_key($dailyData, array_flip(['stale', 'fetchedAt', 'current', 'hourly', 'astronomy', 'astro', 'alerts', 'alertsStatus', 'location', 'timezone'])), $this->sections($lat, $lon));
             
         } catch (WeatherTrackingException|HttpExceptionInterface $e) {
             // Conserve le motif quota/idempotence et le Retry-After du fournisseur.
@@ -52,6 +55,18 @@ class WeatherRetrievalService implements \App\Weather\WeatherProviderInterface
             throw new \RuntimeException("Aucune donnée météo disponible pour {$city}");
         }
         
-        return ['data' => $dailyData, 'city' => $apiResponse['location']['name'] ?? $city] + array_intersect_key($apiResponse, array_flip(['stale', 'fetchedAt']));
+        $result = ['data' => $dailyData, 'city' => $apiResponse['location']['name'] ?? $city] + array_intersect_key($apiResponse, array_flip(['stale', 'fetchedAt', 'current', 'hourly', 'astronomy', 'astro', 'alerts', 'alertsStatus', 'location', 'timezone']));
+        if (isset($apiResponse['location']['lat'], $apiResponse['location']['lon'])) {
+            $result = array_replace($result, $this->sections((float) $apiResponse['location']['lat'], (float) $apiResponse['location']['lon']));
+        }
+        return $result;
     }
+    /** @return array<string, mixed> */
+    private function sections(float $lat, float $lon): array
+    {
+        return $this->autoLoadSections
+            ? $this->weatherApiService->dashboardSections($lat, $lon)
+            : $this->weatherApiService->cachedSections($lat, $lon);
+    }
+
 }

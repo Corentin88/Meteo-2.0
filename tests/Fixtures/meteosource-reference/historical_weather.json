@@ -1,0 +1,560 @@
+{
+  "lat": "37.81021N",
+  "lon": "122.42282W",
+  "elevation": 0,
+  "units": "us",
+  "data": [
+    {
+      "date": "2021-08-24T00:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 64.7,
+      "feels_like": 62.8,
+      "wind_chill": 64.3,
+      "dew_point": 52.9,
+      "wind": {
+        "speed": 9.5,
+        "gusts": 19.9,
+        "angle": 255,
+        "dir": "WSW"
+      },
+      "cloud_cover": 29,
+      "pressure": 29.84,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 308,
+      "humidity": 65
+    },
+    {
+      "date": "2021-08-24T01:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 62.8,
+      "feels_like": 61.3,
+      "wind_chill": 62.1,
+      "dew_point": 53.1,
+      "wind": {
+        "speed": 9,
+        "gusts": 18.4,
+        "angle": 250,
+        "dir": "WSW"
+      },
+      "cloud_cover": 30,
+      "pressure": 29.84,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 308,
+      "humidity": 70
+    },
+    {
+      "date": "2021-08-24T02:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 61,
+      "feels_like": 59.9,
+      "wind_chill": 59.9,
+      "dew_point": 53.1,
+      "wind": {
+        "speed": 8.6,
+        "gusts": 16.4,
+        "angle": 244,
+        "dir": "WSW"
+      },
+      "cloud_cover": 28,
+      "pressure": 29.83,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 308,
+      "humidity": 75
+    },
+    {
+      "date": "2021-08-24T03:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 57.7,
+      "feels_like": 56.7,
+      "wind_chill": 56.2,
+      "dew_point": 52.6,
+      "wind": {
+        "speed": 7.9,
+        "gusts": 13.9,
+        "angle": 237,
+        "dir": "WSW"
+      },
+      "cloud_cover": 31,
+      "pressure": 29.85,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 309,
+      "humidity": 82
+    },
+    {
+      "date": "2021-08-24T04:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 56.7,
+      "feels_like": 56.1,
+      "wind_chill": 55.2,
+      "dew_point": 52.5,
+      "wind": {
+        "speed": 7.3,
+        "gusts": 12.5,
+        "angle": 231,
+        "dir": "SW"
+      },
+      "cloud_cover": 31,
+      "pressure": 29.86,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 309,
+      "humidity": 85
+    },
+    {
+      "date": "2021-08-24T05:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 56.4,
+      "feels_like": 55.9,
+      "wind_chill": 54.8,
+      "dew_point": 52.6,
+      "wind": {
+        "speed": 7.1,
+        "gusts": 11.3,
+        "angle": 228,
+        "dir": "SW"
+      },
+      "cloud_cover": 34,
+      "pressure": 29.87,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 309,
+      "humidity": 87
+    },
+    {
+      "date": "2021-08-24T06:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 55.9,
+      "feels_like": 55.3,
+      "wind_chill": 54.3,
+      "dew_point": 52.5,
+      "wind": {
+        "speed": 7,
+        "gusts": 12.8,
+        "angle": 227,
+        "dir": "SW"
+      },
+      "cloud_cover": 35,
+      "pressure": 29.88,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 309,
+      "humidity": 88
+    },
+    {
+      "date": "2021-08-24T07:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 55.1,
+      "feels_like": 54.5,
+      "wind_chill": 53.4,
+      "dew_point": 52,
+      "wind": {
+        "speed": 6.8,
+        "gusts": 12.3,
+        "angle": 226,
+        "dir": "SW"
+      },
+      "cloud_cover": 36,
+      "pressure": 29.88,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 309,
+      "humidity": 89
+    },
+    {
+      "date": "2021-08-24T08:00:00",
+      "weather": "mostly_cloudy",
+      "icon": 5,
+      "temperature": 54.5,
+      "feels_like": 53,
+      "wind_chill": 52.8,
+      "dew_point": 51.9,
+      "wind": {
+        "speed": 6.6,
+        "gusts": 11.7,
+        "angle": 225,
+        "dir": "SW"
+      },
+      "cloud_cover": 60,
+      "pressure": 29.89,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 310,
+      "humidity": 90
+    },
+    {
+      "date": "2021-08-24T09:00:00",
+      "weather": "mostly_cloudy",
+      "icon": 5,
+      "temperature": 54.4,
+      "feels_like": 53,
+      "wind_chill": 52.8,
+      "dew_point": 51.7,
+      "wind": {
+        "speed": 6.3,
+        "gusts": 10.7,
+        "angle": 225,
+        "dir": "SW"
+      },
+      "cloud_cover": 63,
+      "pressure": 29.9,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 310,
+      "humidity": 90
+    },
+    {
+      "date": "2021-08-24T10:00:00",
+      "weather": "overcast",
+      "icon": 7,
+      "temperature": 53.5,
+      "feels_like": 51.4,
+      "wind_chill": 52.7,
+      "dew_point": 51,
+      "wind": {
+        "speed": 4.2,
+        "gusts": 10.6,
+        "angle": 222,
+        "dir": "SW"
+      },
+      "cloud_cover": 100,
+      "pressure": 29.9,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 308,
+      "humidity": 91
+    },
+    {
+      "date": "2021-08-24T11:00:00",
+      "weather": "overcast",
+      "icon": 7,
+      "temperature": 53.7,
+      "feels_like": 51,
+      "wind_chill": 52.3,
+      "dew_point": 51.3,
+      "wind": {
+        "speed": 5.3,
+        "gusts": 10.5,
+        "angle": 229,
+        "dir": "SW"
+      },
+      "cloud_cover": 100,
+      "pressure": 29.9,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 308,
+      "humidity": 91
+    },
+    {
+      "date": "2021-08-24T12:00:00",
+      "weather": "overcast",
+      "icon": 7,
+      "temperature": 54.1,
+      "feels_like": 51.6,
+      "wind_chill": 53,
+      "dew_point": 51.4,
+      "wind": {
+        "speed": 5.1,
+        "gusts": 11.1,
+        "angle": 224,
+        "dir": "SW"
+      },
+      "cloud_cover": 100,
+      "pressure": 29.9,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 307,
+      "humidity": 90
+    },
+    {
+      "date": "2021-08-24T13:00:00",
+      "weather": "overcast",
+      "icon": 7,
+      "temperature": 54.2,
+      "feels_like": 51.7,
+      "wind_chill": 53.1,
+      "dew_point": 51.2,
+      "wind": {
+        "speed": 5,
+        "gusts": 11.1,
+        "angle": 222,
+        "dir": "SW"
+      },
+      "cloud_cover": 100,
+      "pressure": 29.91,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 306,
+      "humidity": 89
+    },
+    {
+      "date": "2021-08-24T14:00:00",
+      "weather": "overcast",
+      "icon": 7,
+      "temperature": 54.3,
+      "feels_like": 51.8,
+      "wind_chill": 53.2,
+      "dew_point": 51.3,
+      "wind": {
+        "speed": 5.1,
+        "gusts": 12.3,
+        "angle": 225,
+        "dir": "SW"
+      },
+      "cloud_cover": 100,
+      "pressure": 29.92,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 306,
+      "humidity": 89
+    },
+    {
+      "date": "2021-08-24T15:00:00",
+      "weather": "overcast",
+      "icon": 7,
+      "temperature": 55.3,
+      "feels_like": 53,
+      "wind_chill": 54.5,
+      "dew_point": 51.6,
+      "wind": {
+        "speed": 5.1,
+        "gusts": 13,
+        "angle": 225,
+        "dir": "SW"
+      },
+      "cloud_cover": 100,
+      "pressure": 29.94,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 306,
+      "humidity": 87
+    },
+    {
+      "date": "2021-08-24T16:00:00",
+      "weather": "overcast",
+      "icon": 7,
+      "temperature": 56.5,
+      "feels_like": 54.3,
+      "wind_chill": 55.8,
+      "dew_point": 51.8,
+      "wind": {
+        "speed": 5,
+        "gusts": 13.9,
+        "angle": 229,
+        "dir": "SW"
+      },
+      "cloud_cover": 98,
+      "pressure": 29.95,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 306,
+      "humidity": 84
+    },
+    {
+      "date": "2021-08-24T17:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 58.2,
+      "feels_like": 58.4,
+      "wind_chill": 57.9,
+      "dew_point": 52.1,
+      "wind": {
+        "speed": 4.9,
+        "gusts": 14.7,
+        "angle": 230,
+        "dir": "SW"
+      },
+      "cloud_cover": 49,
+      "pressure": 29.96,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 306,
+      "humidity": 80
+    },
+    {
+      "date": "2021-08-24T18:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 60.1,
+      "feels_like": 61,
+      "wind_chill": 60.1,
+      "dew_point": 52.5,
+      "wind": {
+        "speed": 4.9,
+        "gusts": 13.7,
+        "angle": 225,
+        "dir": "SW"
+      },
+      "cloud_cover": 32,
+      "pressure": 29.96,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 306,
+      "humidity": 75
+    },
+    {
+      "date": "2021-08-24T19:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 62.6,
+      "feels_like": 63.4,
+      "wind_chill": 62.7,
+      "dew_point": 52.9,
+      "wind": {
+        "speed": 5.7,
+        "gusts": 15.5,
+        "angle": 221,
+        "dir": "SW"
+      },
+      "cloud_cover": 25,
+      "pressure": 29.96,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 307,
+      "humidity": 70
+    },
+    {
+      "date": "2021-08-24T20:00:00",
+      "weather": "mostly_sunny",
+      "icon": 3,
+      "temperature": 64.5,
+      "feels_like": 64.6,
+      "wind_chill": 64.6,
+      "dew_point": 53,
+      "wind": {
+        "speed": 7.1,
+        "gusts": 18.1,
+        "angle": 222,
+        "dir": "SW"
+      },
+      "cloud_cover": 19,
+      "pressure": 29.94,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 307,
+      "humidity": 66
+    },
+    {
+      "date": "2021-08-24T21:00:00",
+      "weather": "mostly_sunny",
+      "icon": 3,
+      "temperature": 66.6,
+      "feels_like": 65.9,
+      "wind_chill": 66.9,
+      "dew_point": 52.9,
+      "wind": {
+        "speed": 8.8,
+        "gusts": 20.2,
+        "angle": 229,
+        "dir": "SW"
+      },
+      "cloud_cover": 15,
+      "pressure": 29.94,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 307,
+      "humidity": 61
+    },
+    {
+      "date": "2021-08-24T22:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 66.8,
+      "feels_like": 64.7,
+      "wind_chill": 66.9,
+      "dew_point": 52.2,
+      "wind": {
+        "speed": 9.5,
+        "gusts": 21.2,
+        "angle": 260,
+        "dir": "W"
+      },
+      "cloud_cover": 30,
+      "pressure": 29.93,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 307,
+      "humidity": 59
+    },
+    {
+      "date": "2021-08-24T23:00:00",
+      "weather": "partly_sunny",
+      "icon": 4,
+      "temperature": 65.6,
+      "feels_like": 63.1,
+      "wind_chill": 65.4,
+      "dew_point": 51.8,
+      "wind": {
+        "speed": 9.9,
+        "gusts": 21,
+        "angle": 262,
+        "dir": "W"
+      },
+      "cloud_cover": 31,
+      "pressure": 29.92,
+      "precipitation": {
+        "total": 0,
+        "type": "none"
+      },
+      "ozone": 307,
+      "humidity": 60
+    }
+  ]
+}

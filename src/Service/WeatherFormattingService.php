@@ -43,6 +43,7 @@ class WeatherFormattingService
      */
     public function formatDates(array $dailyData): array
     {
+        $shortFormatter = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'UTC', null, 'EEE d MMM');
         foreach ($dailyData as &$day) {
             if (!isset($day['day']) || !is_string($day['day']) || trim($day['day']) === '') {
                 throw new \InvalidArgumentException('La date de prévision est requise');
@@ -50,6 +51,7 @@ class WeatherFormattingService
 
             $date = new \DateTime($day['day']);
             $day['formattedDay'] = ucfirst($this->formatter->format($date));
+            $day['shortDay'] = ucfirst($shortFormatter->format($date));
         }
         
         return $dailyData;
@@ -60,10 +62,23 @@ class WeatherFormattingService
      *
      * @param array<string, mixed> $todayWeather
      * @param array<array<string, mixed>> $dailyData
+     * @param array<string, mixed> $sections
      * @return array<string, mixed>
      */
-    public function prepareTemplateData(array $todayWeather, array $dailyData): array
+    public function prepareTemplateData(array $todayWeather, array $dailyData, array $sections = []): array
     {
+        $current = $sections['current'] ?? null;
+        if (is_array($current)) {
+            foreach (['temperature', 'weather', 'icon', 'summary', 'feels_like', 'wind', 'precipitation', 'probability', 'humidity', 'pressure', 'visibility', 'cloud_cover', 'dew_point', 'uv_index'] as $field) {
+                $todayWeather[$field] = $current[$field] ?? null;
+            }
+        }
+        $astro = $sections['astronomy'] ?? $dailyData[0]['sun'] ?? null;
+        $timezone = $sections['timezone'] ?? null;
+        $localDay = (new \DateTimeImmutable('now', new \DateTimeZone($timezone ?? 'UTC')))->format('Y-m-d');
+        foreach ($sections['astro'] ?? [] as $item) {
+            if ($item['day'] === $localDay) { $astro = ['day' => $item['day']] + $item['sun'] + ['moon' => $item['moon']]; break; }
+        }
         return [
             'day' => $todayWeather['formattedDay'] ?? '',
             'weather' => $todayWeather['weather'] ?? '',
@@ -80,6 +95,25 @@ class WeatherFormattingService
             'probabilityFreeze' => $todayWeather['probability']['freeze'] ?? null,
             'humidity' => $todayWeather['humidity'] ?? null,
             'dailyData' => array_slice($dailyData, 1, 6),
+            'weekForecast' => array_slice($dailyData, 0, 7),
+            // Le fournisseur actuel ne retourne que des données quotidiennes.
+            'currentObserved' => is_array($current),
+            'observedAt' => $current['observedAt'] ?? null,
+            'currentFetchedAt' => $current['fetchedAt'] ?? $sections['sectionMetadata']['current']['fetchedAt'] ?? null,
+            'timezone' => $timezone,
+            'pressure' => $todayWeather['pressure'] ?? null,
+            'precipitationTotal' => $todayWeather['precipitation']['total'] ?? null,
+            'windGusts' => $todayWeather['wind']['gusts'] ?? null,
+            'windDirection' => $todayWeather['wind']['dir'] ?? '',
+            'visibility' => $todayWeather['visibility'] ?? null,
+            'cloudCover' => $todayWeather['cloud_cover'] ?? null,
+            'dewPoint' => $todayWeather['dew_point'] ?? null,
+            'uvIndex' => $todayWeather['uv_index'] ?? null,
+            'hourlyForecast' => array_slice($sections['hourly'] ?? [], 0, 24),
+            'astronomy' => $astro,
+            'sectionMetadata' => $sections['sectionMetadata'] ?? [],
+            'alerts' => $sections['alerts'] ?? [],
+            'alertsStatus' => $sections['alertsStatus'] ?? 'unavailable',
         ];
     }
 }

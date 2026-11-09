@@ -69,6 +69,17 @@ final class WeatherTrackingStoreTest extends TestCase
         (new WeatherTrackingStore($db, 'test-budget'))->reserveAttempt('refresh', 'daily', new \DateTimeImmutable());
     }
 
+    public function testOptionalSectionsCannotConsumeTheTwoRequestsReservedForCoreWeather(): void
+    {
+        $db = $this->connection();
+        $db->method('transactional')->willReturnCallback(static fn (callable $callback): mixed => $callback($db));
+        $db->method('fetchAllAssociative')->willReturn([['id' => 1, 'request_limit' => 90, 'reserved_requests' => 88]]);
+        $db->expects(self::never())->method('executeStatement');
+        $db->expects(self::never())->method('insert');
+        $this->expectExceptionMessage('quota_exhausted');
+        (new WeatherTrackingStore($db, 'rapidapi-main'))->reserveAttempt('refresh', 'hourly', new \DateTimeImmutable(), 2);
+    }
+
     public function testTwentyReservationsInRollingMinutePreventAnyNewAttempt(): void
     {
         $db = $this->connection();

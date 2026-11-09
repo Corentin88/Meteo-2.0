@@ -34,13 +34,16 @@ try {
     }
     $result = (new MeteosourceNormalizer())->daily($data);
     $acquired = filemtime($path);
-    if ($acquired === false || $acquired < time() - 43200) {
-        throw new RuntimeException('Réponse trop ancienne pour le cache frais.');
+    if ($acquired === false || $acquired < time() - 604800) {
+        throw new RuntimeException('Réponse trop ancienne pour le repli de sept jours.');
     }
     $result['fetchedAt'] = gmdate('c', $acquired);
     $result['location'] = ['name' => 'Nancy', 'lat' => 48.6921, 'lon' => 6.1844];
     $cache = new FilesystemAdapter('meteosource', 0, '/var/cache/meteo-weather');
     foreach (['meteosource_v1_weather_data_nancy' => 43200, 'meteosource_v1_weather_data_nancy_last_success' => 604800] as $key => $ttl) {
+        if ($acquired + $ttl <= time()) {
+            continue;
+        }
         $cache->delete($key);
         $cache->get($key, static function (ItemInterface $item) use ($result, $acquired, $ttl): array {
             $item->expiresAt((new DateTimeImmutable())->setTimestamp($acquired + $ttl));

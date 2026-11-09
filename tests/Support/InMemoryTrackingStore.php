@@ -42,9 +42,9 @@ final class InMemoryTrackingStore extends WeatherTrackingStore
         return $this->refreshes[$id] = ['id' => $id, 'status' => 'running', 'request_hash' => $requestHash, 'error_code' => null];
     }
 
-    public function reserveAttempt(string $refreshId, string $endpoint, \DateTimeImmutable $now): string
+    public function reserveAttempt(string $refreshId, string $endpoint, \DateTimeImmutable $now, int $minimumRemaining = 0): string
     {
-        if (count($this->attempts) >= $this->limit) {
+        if (count($this->attempts) >= $this->limit - $minimumRemaining) {
             throw new WeatherTrackingException('quota_exhausted', 429);
         }
         $this->attempts[] = ['refresh_id' => $refreshId, 'endpoint' => $endpoint, 'status' => 'reserved'];

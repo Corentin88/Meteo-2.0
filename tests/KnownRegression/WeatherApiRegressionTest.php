@@ -18,39 +18,21 @@ final class WeatherApiRegressionTest extends TestCase
 {
     public function testPlaceSearchReceivesTheOriginalApostropheAndAccents(): void
     {
-        $calls = 0;
         $city = "L'Haÿ-les-Roses";
-        $client = new MockHttpClient(static function (string $method, string $url) use (&$calls, $city): MockResponse {
-            $index = $calls++;
-            self::assertTrue($index < 2, 'Unexpected additional simulated HTTP request.');
-            self::assertTrue($method === 'GET', 'Unexpected simulated HTTP method.');
-            self::assertTrue(parse_url($url, PHP_URL_SCHEME) === 'https', 'Unexpected simulated scheme.');
-            self::assertTrue(
-                parse_url($url, PHP_URL_HOST) === 'ai-weather-by-meteosource.p.rapidapi.com',
-                'Unexpected simulated HTTP host.',
-            );
+        $nominatim = new MockHttpClient(static function (string $method, string $url): MockResponse {
             parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
-
-            if ($index === 0) {
-                self::assertTrue(parse_url($url, PHP_URL_PATH) === '/find_places', 'Expected a place lookup.');
-                self::assertSame('fr', $query['language'] ?? null);
-                self::assertSame($city, $query['text'] ?? null, 'Search text must not contain HTML entities.');
-
-                return new MockResponse('[{"place_id":"synthetic-place"}]');
-            }
-
-            self::assertTrue(parse_url($url, PHP_URL_PATH) === '/daily', 'Expected a forecast lookup.');
-            self::assertSame('synthetic-place', $query['place_id'] ?? null);
-            self::assertSame('fr', $query['language'] ?? null);
-            self::assertSame('metric', $query['units'] ?? null);
-
+            self::assertSame('nominatim.openstreetmap.org', parse_url($url, PHP_URL_HOST));
+            self::assertSame("L'Haÿ-les-Roses", $query['q']);
+            return new MockResponse('[{"lat":"1","lon":"2","osm_type":"relation","osm_id":123}]');
+        });
+        $client = new MockHttpClient(static function (string $method, string $url): MockResponse {
+            self::assertSame('https://ai-weather-by-meteosource.p.rapidapi.com/daily?lat=1&lon=2&language=fr&units=metric', $url);
             return new MockResponse('{"daily":{"data":[{"day":"2026-01-15","temperature":0}]}}');
         });
-        $service = new WeatherApiService($client, new ArrayAdapter());
-
+        $service = new WeatherApiService($client, new ArrayAdapter(), geocodingService: new \App\Service\GeocodingService($nominatim));
         $service->getWeatherData($city);
-
-        self::assertSame(2, $calls);
+        self::assertSame(1, $nominatim->getRequestsCount());
+        self::assertSame(1, $client->getRequestsCount());
     }
 
     public function testInvalidCoordinateForecastRaisesAnObservableDecodingError(): void
@@ -67,7 +49,7 @@ final class WeatherApiRegressionTest extends TestCase
 
             return new MockResponse('{invalid-json', ['response_headers' => ['content-type: application/json']]);
         });
-        $service = new WeatherApiService($client, new ArrayAdapter());
+        $service = new WeatherApiService($client, new ArrayAdapter(), geocodingService: new \App\Tests\Support\FixtureCityResolver());
 
         $this->expectException(DecodingExceptionInterface::class);
 

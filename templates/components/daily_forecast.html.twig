@@ -1,0 +1,41 @@
+<section class="card forecast-card" aria-labelledby="forecast-title">
+    <div class="section-heading"><h2 id="forecast-title">{% include 'components/icon.html.twig' with {name: 'calendar'} only %}Prévisions sur 7 jours</h2><span class="subtle">Min / Max</span></div>
+    <p class="forecast-intro">Une longueur d’avance sur la semaine.</p>
+    <ol class="daily-list">
+        {% for forecast in weekForecast|default(dailyData) %}
+            {% set dateLabel = forecast.day == 'now'|date('Y-m-d', 'Europe/Paris') ? 'Aujourd’hui' : (forecast.day == 'tomorrow'|date('Y-m-d', 'Europe/Paris') ? 'Demain' : forecast.shortDay|default(forecast.formattedDay|split(' ')|first)) %}
+            <li><details><summary class="daily-row">
+                <div class="daily-date">
+                    <strong>{{ dateLabel }}</strong>
+                    <time datetime="{{ forecast.day }}">{{ forecast.day|date('d/m') }}</time>
+                </div>
+                <div class="daily-condition">
+                    {% if forecast.icon|default('') matches '/^[0-9]{1,2}$/' %}
+                        <img src="{{ asset('assets/icons/weather_icons/set01/big/' ~ forecast.icon ~ '.png') }}" width="40" height="40" alt="{{ forecast.weather|default(null)|weather_fr }}" loading="lazy">
+                    {% else %}
+                        {% include 'components/icon.html.twig' with {name: 'cloud'} only %}
+                    {% endif %}
+                    <span>{{ forecast.weather|default(null)|weather_fr }}</span>
+                </div>
+                <div class="daily-temperatures">
+                    <span class="daily-low"><span class="sr-only">Minimum </span>{{ forecast.temperature_min is not null ? forecast.temperature_min|number_format(0, ',', ' ') ~ '°' : '—' }}</span>
+                    <span class="daily-temperature-bar" aria-hidden="true"></span>
+                    <strong><span class="sr-only">Maximum </span>{{ forecast.temperature_max is not null ? forecast.temperature_max|number_format(0, ',', ' ') ~ '°' : '—' }}</strong>
+                </div>
+            </summary><div class="daily-detail">
+                <p>{{ forecast.summary|default(null)|weather_description_fr }}</p>
+                <dl class="additional-metrics">
+                    <div><dt>Ressenti</dt><dd>{{ forecast.feels_like|default(null) is not null ? forecast.feels_like|number_format(1, ',', ' ') ~ ' °C' : '—' }}</dd></div>
+                    <div><dt>Humidité</dt><dd>{{ forecast.humidity|default(null) is not null ? forecast.humidity ~ ' %' : '—' }}</dd></div>
+                    <div><dt>Vent</dt><dd>{{ forecast.wind.speed|default(null) is not null ? forecast.wind.speed|number_format(0, ',', ' ') ~ ' km/h' : '—' }}</dd></div>
+                    <div><dt>Rafales</dt><dd>{{ forecast.wind.gusts|default(null) is not null ? forecast.wind.gusts|number_format(0, ',', ' ') ~ ' km/h' : '—' }}</dd></div>
+                    <div><dt>Pression</dt><dd>{{ forecast.pressure|default(null) is not null ? forecast.pressure|number_format(0, ',', ' ') ~ ' hPa' : '—' }}</dd></div>
+                    <div><dt>Précipitations cumulées</dt><dd>{{ forecast.precipitation.total|default(null) is not null ? forecast.precipitation.total|number_format(1, ',', ' ') ~ ' mm' : '—' }}</dd></div>
+                </dl>
+            </div></details></li>
+        {% else %}
+            <li class="empty-state"><strong>La semaine reste à écrire.</strong><p>Aucune prévision disponible pour les prochains jours.</p></li>
+        {% endfor %}
+    </ol>
+    <p class="forecast-note">Les températures et conditions sont des prévisions quotidiennes.</p>
+</section>

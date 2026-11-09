@@ -1,0 +1,13 @@
+<section class="card sun-card" aria-labelledby="sun-title">
+    <div class="section-heading"><h2 id="sun-title">La course du soleil</h2>{% include 'components/icon.html.twig' with {name: 'sun'} only %}</div>
+    <div class="sun-times"><div><span>Lever</span><strong>{{ astronomy.rise|default(null) ? astronomy.rise|slice(11, 5) : '—' }}</strong></div><div class="sun-arc" aria-hidden="true"><span>☀</span></div><div><span>Coucher</span><strong>{{ astronomy.set|default(null) ? astronomy.set|slice(11, 5) : '—' }}</strong></div></div>
+    <p class="subtle">{% if astronomy is null %}Horaires non fournis par les données disponibles.{% else %}Horaires transmis par Meteosource pour le lieu affiché.{% endif %}</p>
+    {% if astronomy is not null %}
+        <p class="subtle">Date astronomique : {{ astronomy.day|default(day) }}</p>
+        {% if astronomy.always_up|default(false) %}<p class="subtle">Soleil au-dessus de l’horizon toute la journée indiquée.</p>{% elseif astronomy.always_down|default(false) %}<p class="subtle">Soleil sous l’horizon toute la journée indiquée.</p>{% endif %}
+        <details class="additional-details moon-details"><summary>Détails lunaires</summary><dl class="additional-metrics"><div><dt>Lever de lune</dt><dd>{{ astronomy.moon.rise|default(null) ? astronomy.moon.rise|slice(11, 5) : '—' }}</dd></div><div><dt>Coucher de lune</dt><dd>{{ astronomy.moon.set|default(null) ? astronomy.moon.set|slice(11, 5) : '—' }}</dd></div><div><dt>Phase lunaire</dt><dd>{{ astronomy.moon.phase|default(null)|weather_term_fr('phase') }}</dd></div></dl>
+        {% if astronomy.moon.always_up|default(false) %}<p class="subtle">Lune au-dessus de l’horizon toute la journée indiquée.</p>{% elseif astronomy.moon.always_down|default(false) %}<p class="subtle">Lune sous l’horizon toute la journée indiquée.</p>{% endif %}
+        </details>
+    {% endif %}
+    {% include 'components/section_status.html.twig' with {endpoint: 'astro'} %}
+</section>

@@ -1,0 +1,8 @@
+{% set metadata = sectionMetadata[endpoint]|default(null) %}
+{% set available = endpoint == 'current' ? currentObserved : (endpoint == 'hourly' ? hourlyForecast is not empty : astronomy is not null) %}
+<p class="subtle section-status" role="status">
+    {% if metadata %}{% if metadata.stale %}<strong>Données anciennes.</strong> {% endif %}Récupération : <time datetime="{{ metadata.fetchedAt }}">{{ metadata.fetchedAt|date('d/m H:i', timezone|default('UTC', true)) }}</time>
+    {% elseif endpoint == 'current' and currentFetchedAt|default(null) %}Récupération : <time datetime="{{ currentFetchedAt }}">{{ currentFetchedAt|date('d/m H:i', timezone|default('UTC', true)) }}</time>
+    {% elseif available %}Date de récupération non renseignée pour cette section.
+    {% else %}Données indisponibles : source inaccessible ou budget météo insuffisant.{% endif %}
+</p>

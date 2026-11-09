@@ -13,7 +13,8 @@ services:
       DATABASE_URL: '${DATABASE_URL:?Dedicated meteo_v2 database required}'
       RAPIDAPI_KEY: '${RAPIDAPI_KEY:?Private RapidAPI key required}'
       METEO_REAL_WEATHER_ENABLED: '${METEO_REAL_WEATHER_ENABLED:-0}'
-      USERAGENT: MeteoV2
+      WEATHER_CACHE_DIR: /var/cache/meteo-weather
+      USERAGENT: '${USERAGENT:-MeteoV2/2.0}'
       LOCK_DSN: flock
       CORS_ALLOW_ORIGIN: '^http://localhost:8085$'
     volumes:
@@ -27,8 +28,6 @@ services:
     networks:
       - local_browser
       - database
-    extra_hosts:
-      - 'nominatim.openstreetmap.org:127.0.0.1'
     restart: 'no'
 
 networks:

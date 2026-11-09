@@ -1,0 +1,640 @@
+{
+  "lat": "37.81021N",
+  "lon": "122.42282W",
+  "elevation": 0,
+  "units": "us",
+  "statistics": {
+    "data": [
+      {
+        "day": "2022-02-17",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 49.7,
+          "avg_max": 57.8,
+          "record_min": 43.9,
+          "record_max": 69.5
+        },
+        "wind": {
+          "avg_speed": 9.7,
+          "avg_angle": 255,
+          "avg_dir": "WSW",
+          "max_speed": 32.2,
+          "max_gust": 61.7
+        },
+        "precipitation": {
+          "avg": 0.28,
+          "probability": 46
+        }
+      },
+      {
+        "day": "2022-02-18",
+        "temperature": {
+          "avg": 52.4,
+          "avg_min": 49.3,
+          "avg_max": 57.8,
+          "record_min": 41.2,
+          "record_max": 65
+        },
+        "wind": {
+          "avg_speed": 9.6,
+          "avg_angle": 275,
+          "avg_dir": "W",
+          "max_speed": 28.8,
+          "max_gust": 59.4
+        },
+        "precipitation": {
+          "avg": 0.2,
+          "probability": 41
+        }
+      },
+      {
+        "day": "2022-02-19",
+        "temperature": {
+          "avg": 52.4,
+          "avg_min": 49.3,
+          "avg_max": 57.4,
+          "record_min": 41.6,
+          "record_max": 65
+        },
+        "wind": {
+          "avg_speed": 9.9,
+          "avg_angle": 270,
+          "avg_dir": "W",
+          "max_speed": 25.4,
+          "max_gust": 52.7
+        },
+        "precipitation": {
+          "avg": 0.22,
+          "probability": 41
+        }
+      },
+      {
+        "day": "2022-02-20",
+        "temperature": {
+          "avg": 52,
+          "avg_min": 48.4,
+          "avg_max": 57.4,
+          "record_min": 38.9,
+          "record_max": 66.8
+        },
+        "wind": {
+          "avg_speed": 8.6,
+          "avg_angle": 289,
+          "avg_dir": "WNW",
+          "max_speed": 29.7,
+          "max_gust": 54.3
+        },
+        "precipitation": {
+          "avg": 0.17,
+          "probability": 39
+        }
+      },
+      {
+        "day": "2022-02-21",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 48.8,
+          "avg_max": 58.3,
+          "record_min": 42.1,
+          "record_max": 66.4
+        },
+        "wind": {
+          "avg_speed": 8.2,
+          "avg_angle": 286,
+          "avg_dir": "WNW",
+          "max_speed": 27.5,
+          "max_gust": 45.8
+        },
+        "precipitation": {
+          "avg": 0.15,
+          "probability": 41
+        }
+      },
+      {
+        "day": "2022-02-22",
+        "temperature": {
+          "avg": 52.4,
+          "avg_min": 48.4,
+          "avg_max": 58.3,
+          "record_min": 42.5,
+          "record_max": 67.7
+        },
+        "wind": {
+          "avg_speed": 7.5,
+          "avg_angle": 292,
+          "avg_dir": "WNW",
+          "max_speed": 23.5,
+          "max_gust": 39.1
+        },
+        "precipitation": {
+          "avg": 0.08,
+          "probability": 31
+        }
+      },
+      {
+        "day": "2022-02-23",
+        "temperature": {
+          "avg": 52,
+          "avg_min": 47.9,
+          "avg_max": 57.4,
+          "record_min": 38.9,
+          "record_max": 66.4
+        },
+        "wind": {
+          "avg_speed": 8.5,
+          "avg_angle": 289,
+          "avg_dir": "WNW",
+          "max_speed": 26.2,
+          "max_gust": 43.2
+        },
+        "precipitation": {
+          "avg": 0.1,
+          "probability": 21
+        }
+      },
+      {
+        "day": "2022-02-24",
+        "temperature": {
+          "avg": 52,
+          "avg_min": 47.9,
+          "avg_max": 57.8,
+          "record_min": 40.7,
+          "record_max": 69.9
+        },
+        "wind": {
+          "avg_speed": 8.2,
+          "avg_angle": 284,
+          "avg_dir": "WNW",
+          "max_speed": 24.8,
+          "max_gust": 46.5
+        },
+        "precipitation": {
+          "avg": 0.09,
+          "probability": 29
+        }
+      },
+      {
+        "day": "2022-02-25",
+        "temperature": {
+          "avg": 52.4,
+          "avg_min": 48.4,
+          "avg_max": 58.3,
+          "record_min": 40.7,
+          "record_max": 68.2
+        },
+        "wind": {
+          "avg_speed": 7.7,
+          "avg_angle": 276,
+          "avg_dir": "W",
+          "max_speed": 29.2,
+          "max_gust": 62.3
+        },
+        "precipitation": {
+          "avg": 0.13,
+          "probability": 31
+        }
+      },
+      {
+        "day": "2022-02-26",
+        "temperature": {
+          "avg": 52.4,
+          "avg_min": 48.8,
+          "avg_max": 58.3,
+          "record_min": 37.1,
+          "record_max": 69.9
+        },
+        "wind": {
+          "avg_speed": 7.9,
+          "avg_angle": 278,
+          "avg_dir": "W",
+          "max_speed": 27,
+          "max_gust": 51.4
+        },
+        "precipitation": {
+          "avg": 0.12,
+          "probability": 31
+        }
+      },
+      {
+        "day": "2022-02-27",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 49.3,
+          "avg_max": 58.3,
+          "record_min": 41.2,
+          "record_max": 69.5
+        },
+        "wind": {
+          "avg_speed": 8.5,
+          "avg_angle": 283,
+          "avg_dir": "WNW",
+          "max_speed": 29.2,
+          "max_gust": 51.1
+        },
+        "precipitation": {
+          "avg": 0.19,
+          "probability": 39
+        }
+      },
+      {
+        "day": "2022-02-28",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 48.8,
+          "avg_max": 58.3,
+          "record_min": 43.4,
+          "record_max": 69.9
+        },
+        "wind": {
+          "avg_speed": 8,
+          "avg_angle": 266,
+          "avg_dir": "W",
+          "max_speed": 31,
+          "max_gust": 56.4
+        },
+        "precipitation": {
+          "avg": 0.16,
+          "probability": 24
+        }
+      },
+      {
+        "day": "2022-03-01",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 49.7,
+          "avg_max": 57.8,
+          "record_min": 42.5,
+          "record_max": 65.9
+        },
+        "wind": {
+          "avg_speed": 8.1,
+          "avg_angle": 262,
+          "avg_dir": "W",
+          "max_speed": 32.8,
+          "max_gust": 59.8
+        },
+        "precipitation": {
+          "avg": 0.13,
+          "probability": 34
+        }
+      },
+      {
+        "day": "2022-03-02",
+        "temperature": {
+          "avg": 53.3,
+          "avg_min": 50.2,
+          "avg_max": 58.3,
+          "record_min": 43.4,
+          "record_max": 67.7
+        },
+        "wind": {
+          "avg_speed": 9.3,
+          "avg_angle": 251,
+          "avg_dir": "WSW",
+          "max_speed": 25.8,
+          "max_gust": 46
+        },
+        "precipitation": {
+          "avg": 0.17,
+          "probability": 48
+        }
+      },
+      {
+        "day": "2022-03-03",
+        "temperature": {
+          "avg": 53.3,
+          "avg_min": 49.7,
+          "avg_max": 58.3,
+          "record_min": 40.7,
+          "record_max": 67.2
+        },
+        "wind": {
+          "avg_speed": 8.7,
+          "avg_angle": 274,
+          "avg_dir": "W",
+          "max_speed": 28.4,
+          "max_gust": 49.4
+        },
+        "precipitation": {
+          "avg": 0.13,
+          "probability": 41
+        }
+      },
+      {
+        "day": "2022-03-04",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 49.3,
+          "avg_max": 57.8,
+          "record_min": 42.1,
+          "record_max": 68.2
+        },
+        "wind": {
+          "avg_speed": 8.4,
+          "avg_angle": 272,
+          "avg_dir": "W",
+          "max_speed": 26.9,
+          "max_gust": 55.7
+        },
+        "precipitation": {
+          "avg": 0.14,
+          "probability": 34
+        }
+      },
+      {
+        "day": "2022-03-05",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 49.3,
+          "avg_max": 58.3,
+          "record_min": 42.5,
+          "record_max": 66.4
+        },
+        "wind": {
+          "avg_speed": 9.2,
+          "avg_angle": 258,
+          "avg_dir": "WSW",
+          "max_speed": 24.8,
+          "max_gust": 52.6
+        },
+        "precipitation": {
+          "avg": 0.16,
+          "probability": 43
+        }
+      },
+      {
+        "day": "2022-03-06",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 48.8,
+          "avg_max": 58.3,
+          "record_min": 43,
+          "record_max": 67.7
+        },
+        "wind": {
+          "avg_speed": 8.1,
+          "avg_angle": 281,
+          "avg_dir": "WNW",
+          "max_speed": 27.6,
+          "max_gust": 49.5
+        },
+        "precipitation": {
+          "avg": 0.16,
+          "probability": 34
+        }
+      },
+      {
+        "day": "2022-03-07",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 48.8,
+          "avg_max": 58.3,
+          "record_min": 43.9,
+          "record_max": 67.7
+        },
+        "wind": {
+          "avg_speed": 7.5,
+          "avg_angle": 278,
+          "avg_dir": "W",
+          "max_speed": 24.2,
+          "max_gust": 39.8
+        },
+        "precipitation": {
+          "avg": 0.11,
+          "probability": 31
+        }
+      },
+      {
+        "day": "2022-03-08",
+        "temperature": {
+          "avg": 52.9,
+          "avg_min": 49.3,
+          "avg_max": 58.7,
+          "record_min": 41.6,
+          "record_max": 69.5
+        },
+        "wind": {
+          "avg_speed": 8.1,
+          "avg_angle": 276,
+          "avg_dir": "W",
+          "max_speed": 23.3,
+          "max_gust": 41.8
+        },
+        "precipitation": {
+          "avg": 0.11,
+          "probability": 21
+        }
+      },
+      {
+        "day": "2022-03-09",
+        "temperature": {
+          "avg": 53.3,
+          "avg_min": 49.3,
+          "avg_max": 59.2,
+          "record_min": 44.3,
+          "record_max": 69.1
+        },
+        "wind": {
+          "avg_speed": 8.2,
+          "avg_angle": 281,
+          "avg_dir": "W",
+          "max_speed": 31.4,
+          "max_gust": 63.8
+        },
+        "precipitation": {
+          "avg": 0.07,
+          "probability": 14
+        }
+      },
+      {
+        "day": "2022-03-10",
+        "temperature": {
+          "avg": 54.2,
+          "avg_min": 50.6,
+          "avg_max": 59.2,
+          "record_min": 41.6,
+          "record_max": 69.1
+        },
+        "wind": {
+          "avg_speed": 8.5,
+          "avg_angle": 262,
+          "avg_dir": "W",
+          "max_speed": 26,
+          "max_gust": 56
+        },
+        "precipitation": {
+          "avg": 0.17,
+          "probability": 39
+        }
+      },
+      {
+        "day": "2022-03-11",
+        "temperature": {
+          "avg": 54.2,
+          "avg_min": 50.2,
+          "avg_max": 59.6,
+          "record_min": 38.9,
+          "record_max": 74
+        },
+        "wind": {
+          "avg_speed": 7.9,
+          "avg_angle": 283,
+          "avg_dir": "WNW",
+          "max_speed": 24.6,
+          "max_gust": 38.9
+        },
+        "precipitation": {
+          "avg": 0.12,
+          "probability": 41
+        }
+      },
+      {
+        "day": "2022-03-12",
+        "temperature": {
+          "avg": 53.8,
+          "avg_min": 50.2,
+          "avg_max": 59.6,
+          "record_min": 44.3,
+          "record_max": 73.6
+        },
+        "wind": {
+          "avg_speed": 8.3,
+          "avg_angle": 272,
+          "avg_dir": "W",
+          "max_speed": 26.2,
+          "max_gust": 43.8
+        },
+        "precipitation": {
+          "avg": 0.09,
+          "probability": 26
+        }
+      },
+      {
+        "day": "2022-03-13",
+        "temperature": {
+          "avg": 54.2,
+          "avg_min": 50.2,
+          "avg_max": 59.2,
+          "record_min": 42.1,
+          "record_max": 69.9
+        },
+        "wind": {
+          "avg_speed": 9.2,
+          "avg_angle": 269,
+          "avg_dir": "W",
+          "max_speed": 25.9,
+          "max_gust": 44.6
+        },
+        "precipitation": {
+          "avg": 0.15,
+          "probability": 36
+        }
+      },
+      {
+        "day": "2022-03-14",
+        "temperature": {
+          "avg": 54.2,
+          "avg_min": 50.6,
+          "avg_max": 59.2,
+          "record_min": 43.9,
+          "record_max": 71.8
+        },
+        "wind": {
+          "avg_speed": 9.1,
+          "avg_angle": 274,
+          "avg_dir": "W",
+          "max_speed": 21.8,
+          "max_gust": 38
+        },
+        "precipitation": {
+          "avg": 0.13,
+          "probability": 41
+        }
+      },
+      {
+        "day": "2022-03-15",
+        "temperature": {
+          "avg": 53.8,
+          "avg_min": 50.2,
+          "avg_max": 59.2,
+          "record_min": 43.9,
+          "record_max": 70.9
+        },
+        "wind": {
+          "avg_speed": 9.2,
+          "avg_angle": 272,
+          "avg_dir": "W",
+          "max_speed": 23.9,
+          "max_gust": 40.1
+        },
+        "precipitation": {
+          "avg": 0.14,
+          "probability": 36
+        }
+      },
+      {
+        "day": "2022-03-16",
+        "temperature": {
+          "avg": 53.8,
+          "avg_min": 50.2,
+          "avg_max": 58.7,
+          "record_min": 43.9,
+          "record_max": 70.4
+        },
+        "wind": {
+          "avg_speed": 8.8,
+          "avg_angle": 268,
+          "avg_dir": "W",
+          "max_speed": 23.2,
+          "max_gust": 40
+        },
+        "precipitation": {
+          "avg": 0.12,
+          "probability": 39
+        }
+      },
+      {
+        "day": "2022-03-17",
+        "temperature": {
+          "avg": 53.3,
+          "avg_min": 49.3,
+          "avg_max": 59.2,
+          "record_min": 44.8,
+          "record_max": 69.9
+        },
+        "wind": {
+          "avg_speed": 8.4,
+          "avg_angle": 275,
+          "avg_dir": "W",
+          "max_speed": 23.5,
+          "max_gust": 41.2
+        },
+        "precipitation": {
+          "avg": 0.12,
+          "probability": 29
+        }
+      },
+      {
+        "day": "2022-03-18",
+        "temperature": {
+          "avg": 53.8,
+          "avg_min": 49.3,
+          "avg_max": 60.1,
+          "record_min": 43.4,
+          "record_max": 68.6
+        },
+        "wind": {
+          "avg_speed": 8.3,
+          "avg_angle": 278,
+          "avg_dir": "W",
+          "max_speed": 22.9,
+          "max_gust": 39.7
+        },
+        "precipitation": {
+          "avg": 0.07,
+          "probability": 26
+        }
+      }
+    ]
+  }
+}

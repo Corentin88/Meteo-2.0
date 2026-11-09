@@ -1,0 +1,20 @@
+{
+  "lat": "45.74846N",
+  "lon": "4.84671E",
+  "elevation": 173,
+  "timezone": "Europe/Paris",
+  "alerts": {
+    "data": [
+      {
+        "event": "Moderate Thunderstorms",
+        "onset": "2022-05-04T06:00:00",
+        "expires": "2022-05-05T06:00:00",
+        "sender": "Meteo France",
+        "certainty": "Likely",
+        "severity": "Moderate",
+        "headline": "Moderate thunderstorm warning",
+        "description": "Although rather usual in this region, locally or potentially dangerous phenomena are expected. (such as local winds, summer thunderstorms, rising streams or high waves)"
+      }
+    ]
+  }
+}

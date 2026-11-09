@@ -1,0 +1,57 @@
+[
+  {
+    "name": "Fishermans Wharf",
+    "place_id": "fishermans-wharf",
+    "adm_area1": "California",
+    "adm_area2": "Contra Costa",
+    "country": "United States of America",
+    "lat": "37.80761N",
+    "lon": "-122.41714W",
+    "timezone": "America/Los_Angeles",
+    "type": "settlement"
+  },
+  {
+    "name": "Fishermans Wharf Mobile Home Park",
+    "place_id": "fishermans-wharf-mobile-home-park",
+    "adm_area1": "Florida",
+    "adm_area2": "Lake",
+    "country": "United States of America",
+    "lat": "28.8881N",
+    "lon": "-81.8688W",
+    "timezone": "America/New_York",
+    "type": "settlement"
+  },
+  {
+    "name": "Fisherman's Wharf Park",
+    "place_id": "fishermans-wharf-park",
+    "adm_area1": "British Columbia",
+    "adm_area2": "Capital Regional District",
+    "country": "Canada",
+    "lat": "48.42147N",
+    "lon": "-123.38267W",
+    "timezone": "America/Vancouver",
+    "type": "bay"
+  },
+  {
+    "name": "Fisherman's Wharf Marina",
+    "place_id": "fishermans-wharf-marina",
+    "adm_area1": "Virginia",
+    "adm_area2": "Virginia Beach",
+    "country": "United States of America",
+    "lat": "36.83141N",
+    "lon": "-75.97632W",
+    "timezone": "America/New_York",
+    "type": "harbor"
+  },
+  {
+    "name": "Fishermans Wharf Park",
+    "place_id": "fishermans-wharf-park-4238714",
+    "adm_area1": "Illinois",
+    "adm_area2": "Macon",
+    "country": "United States of America",
+    "lat": "39.82309N",
+    "lon": "-88.95591W",
+    "timezone": "America/Chicago",
+    "type": "park"
+  }
+]

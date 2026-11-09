@@ -1,0 +1,9 @@
+<details class="favorites-dropdown" data-favorites hidden>
+    <summary aria-label="Afficher mes villes favorites" aria-controls="favorites-menu">{% include 'components/icon.html.twig' with {name: 'star'} only %}<span class="sr-only">Mes villes favorites</span></summary>
+    <div class="favorites-menu" id="favorites-menu">
+        <h2>Mes villes favorites</h2>
+        <p class="subtle">Conservées sur cet appareil. Un cache indépendant par ville.</p>
+        <ul data-favorites-list></ul>
+        <p class="subtle" data-favorites-status role="status"></p>
+    </div>
+</details>

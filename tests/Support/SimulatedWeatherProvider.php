@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Weather;
+namespace App\Tests\Support;
+
+use App\Weather\WeatherProviderInterface;
 
 final class SimulatedWeatherProvider implements WeatherProviderInterface
 {

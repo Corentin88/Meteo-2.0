@@ -115,5 +115,20 @@ final class WeatherFormattingServiceTest extends TestCase
         self::assertCount(6, $output['dailyData']);
         self::assertSame('2024-01-02', $output['dailyData'][0]['day']);
         self::assertSame('2024-01-07', $output['dailyData'][5]['day']);
+        self::assertCount(7, $output['weekForecast']);
+        self::assertSame('2024-01-01', $output['weekForecast'][0]['day']);
+        self::assertSame('2024-01-07', $output['weekForecast'][6]['day']);
+        self::assertFalse($output['currentObserved']);
+    }
+
+    public function testCurrentObservationDoesNotBorrowMissingMeasurementsFromDailyForecast(): void
+    {
+        $daily = ['temperature' => 20, 'humidity' => 80, 'pressure' => 1010, 'temperature_min' => 4, 'temperature_max' => 21];
+        $result = (new WeatherFormattingService())->prepareTemplateData($daily, [$daily], ['current' => ['temperature' => 0, 'observedAt' => '2026-11-09T10:00:00Z']]);
+        self::assertTrue($result['currentObserved']);
+        self::assertSame(0, $result['temperature']);
+        self::assertNull($result['humidity']);
+        self::assertNull($result['pressure']);
+        self::assertSame(4, $result['temperatureMin']);
     }
 }
