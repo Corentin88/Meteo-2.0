@@ -21,9 +21,14 @@ class WeatherRetrievalService implements \App\Weather\WeatherProviderInterface
     {
         try {
             $dailyData = $this->weatherApiService->getWeatherCoord($lat, $lon, $idempotencyKey, $requester);
-            $city = $this->geocodingService->getCityFromCoords($lat, $lon) ?? 'Position actuelle';
+            try {
+                $city = $this->geocodingService->getCityFromCoords($lat, $lon) ?? 'Position actuelle';
+            } catch (\Exception) {
+                $this->logger->warning('Nom du lieu indisponible pour la météo GPS.');
+                $city = 'Position actuelle';
+            }
             
-            return ['data' => $dailyData, 'city' => $city];
+            return ['data' => $dailyData, 'city' => $city] + array_intersect_key($dailyData, array_flip(['stale', 'fetchedAt']));
             
         } catch (WeatherTrackingException|HttpExceptionInterface $e) {
             // Conserve le motif quota/idempotence et le Retry-After du fournisseur.
@@ -47,6 +52,6 @@ class WeatherRetrievalService implements \App\Weather\WeatherProviderInterface
             throw new \RuntimeException("Aucune donnée météo disponible pour {$city}");
         }
         
-        return ['data' => $dailyData, 'city' => $city];
+        return ['data' => $dailyData, 'city' => $apiResponse['location']['name'] ?? $city] + array_intersect_key($apiResponse, array_flip(['stale', 'fetchedAt']));
     }
 }

@@ -8,7 +8,7 @@ use Doctrine\DBAL\Connection;
 
 class WeatherTrackingStore
 {
-    public function __construct(private Connection $connection, private string $budgetKey)
+    public function __construct(private Connection $connection, private string $budgetKey, private bool $automaticMonthlyPeriod = false)
     {
     }
 
@@ -55,6 +55,15 @@ class WeatherTrackingStore
 
         return $this->connection->transactional(function (Connection $db) use ($refreshId, $endpoint, $now): string {
             $timestamp = $now->format('Y-m-d H:i:s');
+            if ($this->automaticMonthlyPeriod) {
+                $start = $now->modify('first day of this month')->setTime(0, 0);
+                // L'index unique et l'upsert sérialisent aussi la création concurrente.
+                // Ne jamais remettre le compteur à zéro, même après redémarrage.
+                $db->executeStatement(
+                    'INSERT INTO weather_quota_period (provider, budget_key, period_start, period_end, request_limit, reserved_requests, updated_at) VALUES (?, ?, ?, ?, 90, 0, ?) ON DUPLICATE KEY UPDATE request_limit = LEAST(request_limit, 90)',
+                    ['meteosource', $this->budgetKey, $start->format('Y-m-d H:i:s'), $start->modify('+1 month')->format('Y-m-d H:i:s'), $timestamp],
+                );
+            }
             $periods = $db->fetchAllAssociative(
                 'SELECT id, request_limit, reserved_requests FROM weather_quota_period WHERE provider = ? AND budget_key = ? AND period_start <= ? AND period_end > ? ORDER BY id FOR UPDATE',
                 ['meteosource', $this->budgetKey, $timestamp, $timestamp],
@@ -64,8 +73,25 @@ class WeatherTrackingStore
                 throw new WeatherTrackingException('quota_period_unavailable');
             }
             $period = $periods[0];
-            if ((int) $period['reserved_requests'] >= (int) $period['request_limit']) {
+            if ((int) $period['reserved_requests'] >= min(90, (int) $period['request_limit'])) {
                 throw new WeatherTrackingException('quota_exhausted', 429);
+            }
+            // Inclure aussi les anciens essais sur d'autres clés de budget.
+            // Cette borne glissante protège une période de facturation décalée.
+            if ($this->automaticMonthlyPeriod && (int) $db->fetchOne(
+                'SELECT COUNT(*) FROM weather_api_attempt a INNER JOIN weather_quota_period q ON q.id = a.quota_period_id WHERE q.provider = ? AND a.reserved_at >= ?',
+                ['meteosource', $now->modify('-31 days')->format('Y-m-d H:i:s')],
+            ) >= 90) {
+                throw new WeatherTrackingException('quota_exhausted', 429);
+            }
+            // Le verrou de période sérialise toutes les réservations du budget.
+            // Fenêtre glissante SQL durable, commune à tous les visiteurs/endpoints.
+            $recent = (int) $db->fetchOne(
+                'SELECT COUNT(*) FROM weather_api_attempt a INNER JOIN weather_quota_period q ON q.id = a.quota_period_id WHERE q.provider = ? AND q.budget_key = ? AND a.reserved_at > ?',
+                ['meteosource', $this->budgetKey, $now->modify('-60 seconds')->format('Y-m-d H:i:s')],
+            );
+            if ($recent >= 20) {
+                throw new WeatherTrackingException('provider_rate_limited', 429);
             }
             $updated = $db->executeStatement(
                 'UPDATE weather_quota_period SET reserved_requests = reserved_requests + 1, updated_at = ? WHERE id = ? AND reserved_requests < request_limit AND period_start <= UTC_TIMESTAMP() AND period_end > UTC_TIMESTAMP()',

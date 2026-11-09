@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Weather\Tracking;
 
+use App\Weather\Meteosource\InvalidWeatherDataException;
+
 use Psr\Log\LoggerInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Lock\LockFactory;
@@ -31,6 +33,7 @@ class WeatherApiTracker
     {
         return match (true) {
             $error instanceof WeatherTrackingException => $error->reason,
+            $error instanceof InvalidWeatherDataException => 'invalid_data',
             $error instanceof HttpExceptionInterface => 'http_'.$error->getResponse()->getStatusCode(),
             $error instanceof DecodingExceptionInterface || $error->getPrevious() instanceof \JsonException => 'invalid_json',
             $error instanceof TransportExceptionInterface => 'transport_error',

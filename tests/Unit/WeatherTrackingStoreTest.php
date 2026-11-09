@@ -69,6 +69,52 @@ final class WeatherTrackingStoreTest extends TestCase
         (new WeatherTrackingStore($db, 'test-budget'))->reserveAttempt('refresh', 'daily', new \DateTimeImmutable());
     }
 
+    public function testTwentyReservationsInRollingMinutePreventAnyNewAttempt(): void
+    {
+        $db = $this->connection();
+        $db->method('transactional')->willReturnCallback(static fn (callable $callback): mixed => $callback($db));
+        $db->method('fetchAllAssociative')->willReturn([['id' => 1, 'request_limit' => 90, 'reserved_requests' => 20]]);
+        $db->expects(self::once())->method('fetchOne')->with(self::stringContains('a.reserved_at > ?'), ['meteosource', 'test-budget', '2026-11-09 11:59:00'])->willReturn(20);
+        $db->expects(self::never())->method('executeStatement');
+        $db->expects(self::never())->method('insert');
+        $this->expectExceptionMessage('provider_rate_limited');
+        (new WeatherTrackingStore($db, 'test-budget'))->reserveAttempt('refresh', 'daily', new \DateTimeImmutable('2026-11-09 12:00:00', new \DateTimeZone('UTC')));
+    }
+
+    public function testMonthlyPeriodIsCreatedWithNinetyWithoutResettingConsumption(): void
+    {
+        $db = $this->connection();
+        $db->method('transactional')->willReturnCallback(static fn (callable $callback): mixed => $callback($db));
+        $db->expects(self::once())->method('executeStatement')->with(self::stringContains('ON DUPLICATE KEY UPDATE request_limit = LEAST(request_limit, 90)'), ['meteosource', 'rapidapi-main', '2026-11-01 00:00:00', '2026-12-01 00:00:00', '2026-11-09 12:00:00'])->willReturn(0);
+        $db->method('fetchAllAssociative')->willReturn([['id' => 1, 'request_limit' => 90, 'reserved_requests' => 90]]);
+        $db->expects(self::never())->method('insert');
+        $this->expectExceptionMessage('quota_exhausted');
+        (new WeatherTrackingStore($db, 'rapidapi-main', true))->reserveAttempt('refresh', 'daily', new \DateTimeImmutable('2026-11-09 12:00:00', new \DateTimeZone('UTC')));
+    }
+
+    public function testHardMonthlyCeilingStillAppliesToALargerStoredLimit(): void
+    {
+        $db = $this->connection();
+        $db->method('transactional')->willReturnCallback(static fn (callable $callback): mixed => $callback($db));
+        $db->method('fetchAllAssociative')->willReturn([['id' => 1, 'request_limit' => 100, 'reserved_requests' => 90]]);
+        $db->expects(self::never())->method('executeStatement');
+        $db->expects(self::never())->method('insert');
+        $this->expectExceptionMessage('quota_exhausted');
+        (new WeatherTrackingStore($db, 'rapidapi-main'))->reserveAttempt('refresh', 'daily', new \DateTimeImmutable());
+    }
+
+    public function testRollingBudgetIncludesHistoricalProviderAttemptsBeforeNewReservation(): void
+    {
+        $db = $this->connection();
+        $db->method('transactional')->willReturnCallback(static fn (callable $callback): mixed => $callback($db));
+        $db->expects(self::once())->method('executeStatement')->with(self::stringContains('ON DUPLICATE KEY UPDATE'), self::anything())->willReturn(0);
+        $db->method('fetchAllAssociative')->willReturn([['id' => 1, 'request_limit' => 90, 'reserved_requests' => 0]]);
+        $db->expects(self::once())->method('fetchOne')->with(self::stringContains('a.reserved_at >= ?'), ['meteosource', '2026-10-09 12:00:00'])->willReturn(90);
+        $db->expects(self::never())->method('insert');
+        $this->expectExceptionMessage('quota_exhausted');
+        (new WeatherTrackingStore($db, 'rapidapi-main', true))->reserveAttempt('refresh', 'daily', new \DateTimeImmutable('2026-11-09 12:00:00', new \DateTimeZone('UTC')));
+    }
+
     public function testOverlappingPeriodsAreRejected(): void
     {
         $db = $this->connection();

@@ -18,6 +18,12 @@
 
 {# Contenu principal de la page #}
 {% block body %}
+    {% if stale|default(false) %}
+        <aside role="status">Données anciennes : la source météo est indisponible ou son quota est atteint.</aside>
+    {% endif %}
+    {% if fetchedAt|default(null) %}
+        <p>Source : <a href="https://www.meteosource.com/">Meteosource</a> / RapidAPI · Dernière récupération : <time datetime="{{ fetchedAt }}">{{ fetchedAt|date('d/m/Y H:i', 'Europe/Paris') }}</time> · Alertes météo indisponibles.</p>
+    {% endif %}
     {# Affichage des messages flash d'erreur #}
     {% for message in app.flashes('error') %}
         <div class="alert alert-danger auto-dismiss">
