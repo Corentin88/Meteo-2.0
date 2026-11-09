@@ -2,6 +2,11 @@ parameters:
     weather_real_calls_enabled: false
     weather_cache_directory: '%kernel.project_dir%/var/weather-cache'
     nominatim_base_url: 'https://nominatim.openstreetmap.org'
+    weather_ttl_current: 1800
+    weather_ttl_hourly: 3600
+    weather_ttl_daily: 21600
+    weather_ttl_astro: 86400
+    weather_ttl_alerts: 1800
 
 services:
     _defaults:
@@ -43,6 +48,12 @@ services:
             $cache: '@weather.persistent_cache'
             $useDefaultCityCoordinates: true
             $geocodingService: '@App\Service\GeocodingService'
+            $endpointTtls:
+                current: '%env(int:default:weather_ttl_current:WEATHER_TTL_CURRENT)%'
+                hourly: '%env(int:default:weather_ttl_hourly:WEATHER_TTL_HOURLY)%'
+                daily: '%env(int:default:weather_ttl_daily:WEATHER_TTL_DAILY)%'
+                astro: '%env(int:default:weather_ttl_astro:WEATHER_TTL_ASTRO)%'
+                alerts: '%env(int:default:weather_ttl_alerts:WEATHER_TTL_ALERTS)%'
     App\Service\GeocodingService:
         arguments:
             $cache: '@weather.persistent_cache'

@@ -150,7 +150,7 @@ pour exécuter les tests.
 - Services
   - `src/Service/InputValidationService.php` : validation ville/coordonnées.
   - `src/Service/GeocodingService.php` : recherche Nominatim en cache, limitée globalement à 1 requête/seconde.
-  - `src/Service/WeatherApiService.php` : appels RapidAPI + cache 12h.
+  - `src/Service/WeatherApiService.php` : appels RapidAPI + cache par endpoint.
   - `src/Service/WeatherRetrievalService.php`, `src/Service/WeatherFormattingService.php` : orchestration/formatage (référencés par le contrôleur).
 - Les classes de l'ancien cache SQL sont conservées hors autoload dans `legacy/weather-cache/`.
 - Templates
@@ -213,16 +213,26 @@ Aucun secret ni corps de prévision n'est écrit dans SQL.
 ---
 
 ## Cache
-`src/Service/WeatherApiService.php` utilise `CacheInterface` (TTL : 12h) :
-- Par ville : `weather_data_{ville}`
-- Par coordonnées : `weather_coords_{lat}_{lon}`
+`src/Service/WeatherApiService.php` utilise `CacheInterface`. Les données normalisées
+partagent une clé par endpoint et coordonnées arrondies à quatre décimales :
+`meteosource_v1_weather_section_{endpoint}_{lat}_{lon}`. Les recherches par nom,
+GPS et favoris réutilisent les mêmes données météo ; Nominatim garde son cache propre.
+
+TTL configurables en secondes par `WEATHER_TTL_CURRENT=1800`,
+`WEATHER_TTL_HOURLY=3600`, `WEATHER_TTL_DAILY=21600`, `WEATHER_TTL_ASTRO=86400`
+et `WEATHER_TTL_ALERTS=1800` (paramètres par défaut dans `config/services.yaml`).
+Un en-tête HTTP `Expires` valide et futur peut raccourcir cette fraîcheur, sans la prolonger.
+Sa présence sur RapidAPI n'est pas présumée. Aucun rafraîchissement périodique :
+seules les sections expirées d'un lieu consulté peuvent déclencher des appels.
+Les anciens caches quotidiens normalisés sont repris sans changer leur date ni
+prolonger leur fraîcheur ou leur rétention, y compris quand le quota est épuisé.
 
 Le cache réduit la charge et l’usage des quotas API.
 
 En mode réel, le cache Symfony est indépendant du cache de compilation et stocké
 sur le volume Docker `weather_cache` (`/var/cache/meteo-weather`). Les dernières
 prévisions réussies sont conservées 7 jours pour le repli après expiration des
-12 heures de fraîcheur. Leur date de récupération est préservée et un bandeau
+durées de fraîcheur ci-dessus. Leur date de récupération est préservée et un bandeau
 « données anciennes » est affiché ; après échec, une pause de 60 secondes évite
 les tentatives répétées. Les opérations avec clé d'idempotence gardent leurs erreurs.
 
@@ -270,11 +280,10 @@ l'interface affiche la date réelle de récupération, sans en inventer une.
 
 La recherche ou la sélection d'une ville charge automatiquement `daily`, `current`,
 `hourly` et `astro`, en réutilisant leurs caches. Durées de fraîcheur : quotidien
-12 h, conditions 30 min, heures 1 h, astronomie 24 h. Les erreurs secondaires
+6 h, conditions 30 min, heures 1 h, astronomie 24 h, alertes 30 min. Les erreurs secondaires
 laissent les données principales affichées et appliquent une pause avant de
-réessayer (2 min pour les conditions/heures, 1 h pour l'astronomie).
-Les alertes sont interrogées automatiquement au plus toutes les 6 h par lieu ;
-leur fraîcheur reste de 15 min et leur date est toujours affichée. Le bouton
+réessayer (2 min). Les anciennes alertes sont conservées uniquement dans le cache
+de repli ; elles ne sont pas affichées comme des alertes actuelles. Le bouton
 protégé par CSRF permet aussi de consulter les alertes à la demande.
 La réservation SQL des sections secondaires laisse deux requêtes disponibles
 pour les conditions actuelles et les prévisions quotidiennes, y compris sur
@@ -283,6 +292,17 @@ appliqué atomiquement. Le repli conserve jusqu'à 7 jours de données réelles.
 Les réponses effectivement groupées sont réparties dans les caches sans nouvel
 appel ; aucun endpoint groupé du contrat direct n'est supposé accessible via RapidAPI.
 `minutely` et ses contrôles ont été supprimés du dashboard et du client météo.
+
+Mesures sur fixtures : 5 appels et 5 réservations à froid (`daily`, `current`,
+`hourly`, `astro`, `alerts`), 0 appel et 0 réservation avec un cache frais,
+1 appel si une seule section expire. Une tentative HTTP échouée reste consommée ;
+une réservation refusée n'envoie aucune requête. Les TTL ne garantissent pas la
+fraîcheur sous consultation intensive : 90 appels représentent environ 18 jeux
+de cinq sections, et les sections secondaires préservent deux appels prioritaires.
+Le fournisseur annonce des mises à jour des conditions de 10 à 60 minutes et
+des prévisions horaires généralement chaque heure ; les TTL restent un compromis
+avec le quota, pas une promesse de fréquence d'observation
+([fréquences annoncées](https://www.meteosource.com/meteosource-data-update)).
 
 Les codes météo restent inchangés dans les données internes. `WeatherLabels`
 centralise les libellés français, les phases lunaires, directions du vent,

@@ -126,7 +126,7 @@ final class MeteosourceRapidApiProviderTest extends TestCase
         } finally {
             self::assertSame('invalid_data', $this->store->attempts[0]['error_code']);
             self::assertSame('failed', $this->store->attempts[0]['status']);
-            self::assertFalse($this->cache->getItem('meteosource_v1_weather_data_nancy')->isHit());
+            self::assertFalse($this->cache->getItem('meteosource_v1_weather_section_daily_1_2')->isHit());
         }
     }
 
