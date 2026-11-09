@@ -23,6 +23,11 @@ services:
       CORS_ALLOW_ORIGIN: "${CORS_ALLOW_ORIGIN:-^https?://localhost:8085$}"
       # Cache météo persistant, indépendant du cache compilé Symfony.
       WEATHER_CACHE_DIR: /var/cache/meteo-weather
+      WEATHER_TTL_CURRENT: '${WEATHER_TTL_CURRENT:-1800}'
+      WEATHER_TTL_HOURLY: '${WEATHER_TTL_HOURLY:-3600}'
+      WEATHER_TTL_DAILY: '${WEATHER_TTL_DAILY:-21600}'
+      WEATHER_TTL_ASTRO: '${WEATHER_TTL_ASTRO:-86400}'
+      WEATHER_TTL_ALERTS: '${WEATHER_TTL_ALERTS:-1800}'
     volumes:
       - type: bind
         source: .

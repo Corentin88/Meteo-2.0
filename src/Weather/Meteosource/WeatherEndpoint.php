@@ -20,8 +20,9 @@ enum WeatherEndpoint: string
         return match ($this) {
             self::Current => 1800,
             self::Hourly => 3600,
-            self::Alerts => 900,
+            self::Alerts => 1800,
             self::Astro => 86400,
+            self::Daily => 21600,
             default => 43200,
         };
     }
