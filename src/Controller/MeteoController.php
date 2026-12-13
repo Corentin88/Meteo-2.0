@@ -44,7 +44,6 @@ class MeteoController extends AbstractController
 
             // Log de l'abus potentiel
             $this->logger->warning('Rate limit atteint', [
-                'ip' => $clientIp,
                 'retry_after' => $limit->getRetryAfter()->getTimestamp()
             ]);
 

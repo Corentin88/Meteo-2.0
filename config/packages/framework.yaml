@@ -39,6 +39,10 @@ framework:
                 policy: 'fixed_window'
                 limit: 10
                 interval: '5 minutes'
+when@prod:
+    framework:
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-proto']
+
 when@test:
     framework:
         test: true

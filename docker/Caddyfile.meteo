@@ -1,0 +1,6 @@
+meteo.corentin-lanaud-portfolio.fr {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy meteo-v2:8080 {
+		health_uri /healthz
+	}
+}

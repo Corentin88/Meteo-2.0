@@ -1,6 +1,6 @@
-# Meteo (Symfony 7.2)
+# Météo V2 (Symfony 8.1)
 
-Application météo avec Symfony 7.2 qui permet :
+Application météo avec Symfony 8.1 qui permet :
 - Recherche météo par nom de ville.
 - Géolocalisation navigateur (fallback sur Nancy).
 - Affichage du jour et des 7 prochains jours avec icônes.
@@ -13,7 +13,7 @@ Elle s’appuie sur :
 ---
 
 ## Prérequis
-- PHP >= 8.2
+- PHP >= 8.4
 - Composer
 - Serveur web pointant vers le dossier `public/` (Symfony CLI, WAMP/XAMPP, Nginx/Apache)
 - Base de données (MySQL/MariaDB ou SQLite pour tests)
@@ -395,3 +395,50 @@ du fournisseur réel exige toujours une autorisation explicite.
 
 ## Licence
 Moi
+## Déploiement OVHcloud
+
+L’image se construit avec `docker build -f Dockerfile.prod -t meteo-v2:local .`.
+Le workflow de qualification prépare la publication manuelle depuis `main` sur
+GHCR. Conserver les références par digest affichées dans GitHub Actions et
+renseigner `METEO_IMAGE=ghcr.io/corentin88/meteo-2.0@sha256:…` dans le fichier
+d’environnement privé. Pour revenir à une version compatible avec le schéma
+en place, réutiliser son digest et relancer Compose.
+Si le paquet GHCR est privé, authentifier le VPS auprès du registre avec un
+accès en lecture au paquet.
+
+Sur le VPS, provisionner deux réseaux Docker. Le premier relie Caddy et Météo,
+le second relie Météo et MariaDB. Renseigner `METEO_PROXY_NETWORK`,
+`METEO_DATABASE_NETWORK`, ainsi que `SYMFONY_TRUSTED_PROXIES` avec l’adresse
+privée de Caddy sur le premier réseau. Intégrer le site défini dans
+`docker/Caddyfile.meteo`, faire pointer le DNS vers le VPS et publier les ports
+HTTP/HTTPS de Caddy. Le service PHP et MariaDB communiquent sur les réseaux
+privés. La sonde `/healthz` vérifie Apache et `/offline` vérifie le rendu Symfony.
+
+Renseigner `APP_SECRET`, `USERAGENT` avec un contact et `DATABASE_URL` vers
+la base `meteo_v2` et le compte dédié disposant de `SELECT`, `INSERT` et
+`UPDATE` sur les tables applicatives. Pour un schéma vierge, appliquer
+explicitement `php bin/console doctrine:migrations:migrate --no-interaction`
+dans un conteneur ponctuel avec un compte habilité au DDL. Vérifier l’état
+de la migration avant toute intervention sur une base existante. Démarrer avec
+`docker compose --env-file /chemin/prive/meteo.env -f compose.prod.yaml up -d`.
+`METEO_REAL_WEATHER_ENABLED` vaut `0` par défaut. Activer les appels avec la
+clé dédiée après contrôle du registre et de la période d’abonnement dans le
+[tableau de bord RapidAPI](https://docs.rapidapi.com/docs/subscriptions-usage).
+
+### Sauvegarde locale et restauration
+
+Sauvegarder la base `meteo_v2` seule avec `mariadb-dump --single-transaction
+--skip-lock-tables meteo_v2`, via un compte dédié et un fichier client privé.
+Vérifier le code de sortie et conserver à accès restreint le fichier SQL,
+sa date UTC et sa somme de contrôle. Compose conserve le cache météo pour
+les redémarrages et reconstruit le cache compilé de Symfony à chaque
+lancement. La sauvegarde inclut les trois tables du registre et la
+table de suivi des migrations.
+
+Restaurer d’abord dans une MariaDB isolée. Vérifier les périodes, les compteurs
+et les tentatives, y compris les échecs et réservations inachevées. En
+production, désactiver les appels météo avant restauration. Garder les appels
+désactivés si la sauvegarde précède des tentatives réelles non réconciliées.
+Reconstituer ces tentatives à partir d’un registre fiable ou attendre la fin
+de la fenêtre de facturation et des 31 jours glissants depuis le dernier
+appel possible avant de réactiver la clé.
