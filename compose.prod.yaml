@@ -1,0 +1,45 @@
+name: meteo-v2-production
+
+services:
+  app:
+    image: ${METEO_IMAGE:?Indiquer la référence GHCR avec son digest}
+    environment:
+      APP_SECRET: ${APP_SECRET:?Définir un secret Symfony}
+      DATABASE_URL: ${DATABASE_URL:?Définir le DSN MariaDB dédié à meteo_v2}
+      RAPIDAPI_KEY: ${RAPIDAPI_KEY:-}
+      METEO_REAL_WEATHER_ENABLED: ${METEO_REAL_WEATHER_ENABLED:-0}
+      USERAGENT: ${USERAGENT:?Indiquer le contact Nominatim}
+      SYMFONY_TRUSTED_PROXIES: ${SYMFONY_TRUSTED_PROXIES:?Indiquer l’adresse privée de Caddy}
+      CORS_ALLOW_ORIGIN: '${CORS_ALLOW_ORIGIN:-^https://meteo\.corentin-lanaud-portfolio\.fr$}'
+    expose: ["8080"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:mode=1777
+      - /var/www/html/var:uid=33,gid=33,mode=0770
+      - /var/run/apache2:uid=33,gid=33,mode=0750
+      - /var/lock/apache2:uid=33,gid=33,mode=0750
+    volumes:
+      - weather_cache:/var/cache/meteo-weather
+    networks:
+      proxy:
+        aliases: [meteo-v2]
+      database:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+    name: ${METEO_PROXY_NETWORK:?Indiquer le réseau privé partagé avec Caddy}
+  database:
+    external: true
+    name: ${METEO_DATABASE_NETWORK:?Indiquer le réseau privé de MariaDB}
+
+volumes:
+  weather_cache:

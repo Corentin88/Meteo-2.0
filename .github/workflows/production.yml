@@ -1,0 +1,121 @@
+name: Qualification Météo V2
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: ctype, iconv, intl, mbstring, pdo_mysql, zip
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Vérifier les secrets
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.28.0 git --no-banner --redact=100 --log-opts=--all /repo
+      - name: Auditer les dépendances
+        run: |
+          composer validate --strict --no-check-publish
+          result=0
+          composer audit --locked --format=summary || result=$?
+          echo "composer audit exit=$result"
+          npm_result=0
+          npm audit --audit-level=low || npm_result=$?
+          echo "npm audit exit=$npm_result"
+          (( result == 0 && npm_result == 0 ))
+      - name: Installer et vérifier les dépendances
+        run: |
+          composer install --no-scripts --no-interaction --prefer-dist
+          composer check-platform-reqs
+          npm ci
+          npx playwright install --with-deps chrome
+      - name: PHPUnit, PHPStan et PWA
+        env:
+          APP_ENV: test
+          METEO_REAL_WEATHER_ENABLED: "0"
+        run: |
+          vendor/bin/phpunit
+          vendor/bin/phpstan analyse --no-progress
+          export METEO_FRONTEND_FIXTURES="$RUNNER_TEMP/meteo-fixtures.json"
+          php tests/Frontend/render.php > "$METEO_FRONTEND_FIXTURES"
+          npm run test:frontend
+      - name: Construire l’image de production
+        run: |
+          docker build --file Dockerfile.prod --tag "meteo-v2:$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+      - name: Vérifier le démarrage sans réseau
+        run: |
+          app_secret=$(openssl rand -hex 32)
+          db_pass=$(openssl rand -hex 24)
+          echo "::add-mask::$app_secret"
+          echo "::add-mask::$db_pass"
+          docker run -d --rm --name meteo-ci --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --tmpfs /tmp:mode=1777 --tmpfs /var/www/html/var:uid=33,gid=33,mode=0770 \
+            --tmpfs /var/cache/meteo-weather:uid=33,gid=33,mode=0770 \
+            --tmpfs /var/run/apache2:uid=33,gid=33,mode=0750 --tmpfs /var/lock/apache2:uid=33,gid=33,mode=0750 \
+            --env APP_SECRET="$app_secret" --env DATABASE_URL="mysql://ci:$db_pass@database.invalid/meteo_v2?serverVersion=12.3.4-MariaDB" \
+            --env CORS_ALLOW_ORIGIN='^https://meteo\.corentin-lanaud-portfolio\.fr$' \
+            --env RAPIDAPI_KEY= --env METEO_REAL_WEATHER_ENABLED=0 --env USERAGENT=Meteo-CI \
+            "meteo-v2:$GITHUB_SHA"
+          trap 'docker stop meteo-ci >/dev/null 2>&1 || true' EXIT
+          for _ in {1..20}; do
+            if docker exec meteo-ci curl -fsS http://127.0.0.1:8080/healthz >/dev/null; then break; fi
+            sleep 1
+          done
+          docker exec meteo-ci php bin/console lint:container
+          for path in healthz offline manifest.webmanifest sw.js; do
+            docker exec meteo-ci curl -fsS "http://127.0.0.1:8080/$path" >/dev/null
+          done
+      - name: Exporter l’image qualifiée
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: docker save "meteo-v2:$GITHUB_SHA" | gzip > meteo-image.tar.gz
+      - uses: actions/upload-artifact@v6
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        with:
+          name: meteo-image
+          path: meteo-image.tar.gz
+          retention-days: 1
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: qualify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: meteo-image
+      - name: Publier l’image qualifiée sur GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gzip -dc meteo-image.tar.gz | docker load
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version="$image:sha-$GITHUB_SHA"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag "meteo-v2:$GITHUB_SHA" "$version"
+          docker push "$version"
+          docker image inspect "$version" --format '{{range .RepoDigests}}{{println .}}{{end}}' | tee -a "$GITHUB_STEP_SUMMARY"

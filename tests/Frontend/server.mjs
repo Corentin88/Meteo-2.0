@@ -4,8 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const pages = JSON.parse(execFileSync('docker', ['exec', '-e', 'APP_ENV=test', '-e', 'METEO_REAL_WEATHER_ENABLED=0',
-    'meteo-v2-meteo-v2-1', 'php', 'tests/Frontend/render.php'], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 }));
+const fixtureFile = process.env.METEO_FRONTEND_FIXTURES;
+const pages = JSON.parse(fixtureFile
+    ? await readFile(fixtureFile, 'utf8')
+    : execFileSync('docker', ['exec', '-e', 'APP_ENV=test', '-e', 'METEO_REAL_WEATHER_ENABLED=0',
+        'meteo-v2-meteo-v2-1', 'php', 'tests/Frontend/render.php'], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 }));
 const root = resolve('public');
 const requests = [];
 let revision = '';

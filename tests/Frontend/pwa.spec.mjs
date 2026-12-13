@@ -184,7 +184,10 @@ test('service worker update waits for the user, preserves forecasts and deletes 
     await expect(page.locator('[data-pwa-update]')).toBeVisible();
     const waiting = (await (await request.get('/__requests')).json()).filter(row => row.path.startsWith('/?')).length;
     expect(waiting).toBe(before);
-    await page.locator('[data-pwa-update]').click();
+    await Promise.all([
+        page.waitForEvent('framenavigated', frame => frame === page.mainFrame()),
+        page.locator('[data-pwa-update]').click(),
+    ]);
     await page.waitForLoadState();
     await expect.poll(() => page.evaluate(() => caches.keys())).toContain('meteo-v2-static-pwa-2');
     expect(await page.evaluate(() => caches.keys())).not.toContain('meteo-v2-static-pwa-1');

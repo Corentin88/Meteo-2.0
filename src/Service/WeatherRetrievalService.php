@@ -37,7 +37,7 @@ class WeatherRetrievalService implements \App\Weather\WeatherProviderInterface
             // Conserve le motif quota/idempotence et le Retry-After du fournisseur.
             throw $e;
         } catch (\Exception $e) {
-            $this->logger->error('Erreur getWeatherCoord: ' . $e->getMessage());
+            $this->logger->error('Impossible de récupérer la météo GPS.', ['exception_type' => $e::class]);
             throw new \RuntimeException('Impossible de récupérer la météo pour ces coordonnées');
         }
     }

@@ -1,0 +1,49 @@
+FROM composer:2 AS composer
+
+FROM php:8.4-apache-bookworm AS runtime
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libicu72 libonig5 libzip4 curl \
+    && apt-get install -y --no-install-recommends libicu-dev libonig-dev libzip-dev \
+    && docker-php-ext-install -j"$(nproc)" intl mbstring pdo_mysql zip opcache \
+    && apt-get purge -y --auto-remove libicu-dev libonig-dev libzip-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /var/www/html
+
+FROM runtime AS dependencies
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1
+COPY composer.json composer.lock symfony.lock ./
+COPY src/ src/
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts --classmap-authoritative \
+    && composer check-platform-reqs --no-dev
+
+FROM runtime AS production
+ENV APP_ENV=prod APP_DEBUG=0 APP_RUNTIME_OPTIONS="{\"disable_dotenv\":true}" \
+    LOCK_DSN=flock WEATHER_CACHE_DIR=/var/cache/meteo-weather
+COPY --from=dependencies /var/www/html/vendor/ vendor/
+COPY composer.json ./
+COPY src/ src/
+COPY config/ config/
+COPY migrations/ migrations/
+COPY templates/ templates/
+COPY public/ public/
+COPY bin/console bin/console
+COPY docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/php/meteo.ini /usr/local/etc/php/conf.d/zz-meteo.ini
+COPY docker/php/production.ini /usr/local/etc/php/conf.d/zzz-production.ini
+RUN sed -i -e 's/Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
+    && sed -i -e 's/<VirtualHost \*:80>/<VirtualHost *:8080>/' \
+        -e 's/%h %l %u //g' /etc/apache2/sites-available/000-default.conf \
+    && printf 'ok\n' > public/healthz \
+    && install -d -o www-data -g www-data /var/www/html/var /var/cache/meteo-weather \
+        /var/run/apache2 /var/lock/apache2 \
+    && a2enmod headers \
+    && printf '%s\n' 'ServerTokens Prod' 'ServerSignature Off' \
+        'Header always set X-Content-Type-Options "nosniff"' \
+        'Header always set Referrer-Policy "no-referrer"' \
+        > /etc/apache2/conf-enabled/zz-meteo-production.conf
+USER www-data
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD ["curl", "--fail", "--silent", "--max-time", "2", "http://127.0.0.1:8080/healthz"]
